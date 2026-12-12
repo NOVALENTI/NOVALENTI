@@ -1,0 +1,43 @@
+# Support Operations Analytics
+
+**Portfolio demonstration | SQL · Python · data analysis · business operations**
+
+## Business question
+
+Which support queue needs attention first? A manager can use ticket volume, backlog, average resolution time and the share of resolved tickets closed within 24 hours to prioritize investigation.
+
+## Results
+
+The following results come from 12 fictional tickets (four per category). These are not employer or customer records.
+
+| Queue | Tickets | Resolved | Backlog | Avg. resolution | Resolved within 24h |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Technical | 4 | 3 | 1 | 30.7 hours | 33.3% |
+| Billing | 4 | 3 | 1 | 12.7 hours | 66.7% |
+| Account | 4 | 3 | 1 | 12.0 hours | 100% |
+
+**Finding:** All three queues have a 75% resolution rate, but technical support takes much longer to resolve tickets. Resolution rate alone hides that difference.
+
+**Recommended next step:** Investigate technical ticket complexity, escalation delays and staffing before changing resource allocation. Review a larger sample and include the age of unresolved tickets before drawing operational conclusions.
+
+## Reproduce the report
+
+Run the following command from this directory with Python 3.10 or newer:
+
+```bash
+python support_metrics.py
+```
+
+The script creates an in-memory SQLite database, validates record consistency, aggregates records with SQL and checks all report values against expected results. No dependencies or external services are required.
+
+[View the Python and SQL source](support_metrics.py).
+
+## Metric definitions and limitations
+
+- Resolution rate: resolved tickets divided by all tickets in the sample.
+- Backlog: tickets not resolved at the sample snapshot.
+- Average resolution time: resolved tickets only.
+- Within 24 hours: resolved tickets closed in 24 hours or less, divided by resolved tickets; this is an illustrative target, not a formal SLA compliance measure.
+- The small synthetic dataset is designed for demonstration and does not represent actual business performance.
+
+This AI-assisted portfolio sample was prepared for Valentino Herrera's professional profile. The script was executed successfully in a local Python environment; the results matched its expected-value checks. It is a learning and discussion example, not evidence of work performed for a past employer.
