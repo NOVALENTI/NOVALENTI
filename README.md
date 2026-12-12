@@ -4,6 +4,22 @@
 
 I focus on building practical systems that turn information into decisions: data quality, operational reporting, API workflows, browser automation, and interactive software. My professional background spans research and data management, banking customer service, and logistics.
 
+## Interactive engineering workbench
+
+**[Launch the Engineering Workbench](https://novalenti-workbench.onrender.com)** — browser-based implementations of seven public projects. No installation or account is needed. Files and text are processed locally in the browser.
+
+| Application | Try it |
+| --- | --- |
+| Support Operations Analytics | [Open analytics dashboard](https://novalenti-workbench.onrender.com/#analytics) |
+| Record Audit Kit | [Audit a CSV](https://novalenti-workbench.onrender.com/#audit) |
+| Aetheris | [Extract and rank text](https://novalenti-workbench.onrender.com/#aetheris) |
+| QA Interactive Tool | [Inspect HTML](https://novalenti-workbench.onrender.com/#qa) |
+| AstroVault | [Verify file integrity](https://novalenti-workbench.onrender.com/#vault) |
+| NOVALENTI WORLD | [Explore session controls](https://novalenti-workbench.onrender.com/#world) |
+| FM-1 Polyseq | [Play the sequencer](https://novalenti-workbench.onrender.com/#sequencer) |
+
+The browser tools are separate, AI-assisted implementations that complement the repository code; they do not expose the private music application, authenticated backend or device firmware. [Workbench source](workbench/index.html).
+
 ## Featured engineering work
 
 | Project | Engineering focus |
