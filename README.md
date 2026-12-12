@@ -1,26 +1,29 @@
 # Valentino Herrera
 
-**Technical operations · Data quality · Python · APIs · Automation**
+**Data operations · Applied analytics · Software engineering · Workflow automation**
 
-I work across technical operations, database workflows, customer-facing systems, automation, and software prototyping. I build useful tools, research technical solutions, and test what I develop.
+I focus on building practical systems that turn information into decisions: data quality, operational reporting, API workflows, browser automation, and interactive software. My professional background spans research and data management, banking customer service, and logistics.
 
-## Featured portfolio: turning operational data into decisions
+## Featured engineering work
 
-[**Support Operations Analytics — SQL & Python case study**](portfolio/support-operations) · A reproducible, AI-assisted demonstration using fictional support tickets to calculate backlog, resolution rates and turnaround times, identify bottlenecks, and recommend next steps. Includes source code and validated sample results.
+| Project | Engineering focus |
+| --- | --- |
+| [Support Operations Analytics](portfolio/support-operations) | Python/SQLite analytics, CSV validation, configurable resolution targets, queue KPIs and weekly cohorts |
+| [Record Audit Kit](https://github.com/NOVALENTI/record-audit-kit) | Data integrity, automated quality gates, configurable thresholds and JSON reporting |
+| [Aetheris](https://github.com/NOVALENTI/aetheris-public) | FastAPI authentication, exact-host allowlists, bounded streaming and structured extraction |
+| [QA Interactive Tool](https://github.com/NOVALENTI/qa-interactive-tool) | Browser automation, offline HTML quality auditing and machine-readable findings |
+| [AstroVault](https://github.com/NOVALENTI/astrovault) | SHA-256 file inventory and integrity verification |
+| [NOVALENTI WORLD](https://github.com/NOVALENTI/novalenti-world-showcase) | React/Three.js system design and browser-local session orchestration lab; private app case study |
+| [FM-1 Polyseq](https://github.com/NOVALENTI/fm1-polyseq) | C99 embedded audio, MIDI sequencing, host simulation and analytical timing budgets |
 
-## Selected work
+## Technical toolkit
 
-| Project | What it demonstrates | Status |
-| --- | --- | --- |
-| [Support Operations Analytics](portfolio/support-operations) | SQL aggregation, KPI reporting, operational analysis, Python automation | Validated sample demo |
-| [Aetheris Public](https://github.com/NOVALENTI/aetheris-public) | Python/FastAPI, request validation, authenticated API design, offline tests | Tested portfolio demo |
-| [Record Audit Kit](https://github.com/NOVALENTI/record-audit-kit) | CSV quality control, reusable Python CLI, automated tests | Tested portfolio demo |
-| [NOVALENTI WORLD](https://github.com/NOVALENTI/novalenti-world-showcase) | React/Three.js interactive music-world project; design and architecture case study | Private application / public case study |
-| [QA Interactive Tool](https://github.com/NOVALENTI/qa-interactive-tool) | Playwright browser automation and GitHub Actions | Prototype |
-| [FM-1 Polyseq](https://github.com/NOVALENTI/fm1-polyseq) | C99 embedded sequencer, MIDI/audio logic, host-side tests | Hardware prototype |
+Python · SQL · SQLite · JavaScript/TypeScript · React · Node.js · REST APIs · Git/GitHub · automation platforms · cloud services.
 
-**Tooling:** Python · SQL · JavaScript/TypeScript · React · Node.js · REST APIs · Git/GitHub · automation platforms · cloud services.
+## Professional focus
+
+Data operations, research and reporting, business operations, quality assurance, and workflow automation. Open to remote opportunities.
 
 **Work inquiries:** valentinoherreraofficial@gmail.com
 
-> Some applications are proprietary. Their repositories and credentials remain private. Public demonstrations and case studies are explicitly identified; no claim of a production launch is made without verification.
+Project documentation describes current capabilities, AI-assisted additions, verification status and operational boundaries. Proprietary source and credentials remain private. No unverified deployment or commercial adoption is claimed.
