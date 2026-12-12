@@ -1,5 +1,8 @@
 # Support Operations Analytics
 
+**[Try the interactive browser application](https://novalenti-workbench.onrender.com/#analytics)** — no installation required. This browser implementation complements the repository's original software.
+
+
 **Operations intelligence toolkit | SQL · Python · data analysis · business operations**
 
 ## Business question
