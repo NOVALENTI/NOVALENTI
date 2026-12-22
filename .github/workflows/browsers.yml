@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
       - run: npm i --no-save playwright && npx playwright install --with-deps ${{ matrix.engine }}
-      - run: mkdir -p dl new && for t in *.cjs; do [ "$t" = serve.cjs ] || node "$t" || touch failed; done; [ ! -f failed ]
+      - run: mkdir -p dl new && for t in e2e.cjs e3.cjs e4.cjs e5.cjs; do node "$t" || touch failed; done; [ ! -f failed ]
         shell: bash
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
