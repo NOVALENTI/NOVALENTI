@@ -1,5 +1,5 @@
 const pw=require('playwright');const E=process.env.ENGINE||'chromium';const srv=require('./serve.cjs');const fs=require('fs');
-(async()=>{const s=await srv(require('path').join(__dirname,'..')),8112);const b=await pw[E].launch();let bad=0;const ok=(c,m)=>{console.log(c?'  pass':'  FAIL',m);c||bad++};
+(async()=>{const s=await srv(require('path').join(__dirname,'..'),8112);const b=await pw[E].launch();let bad=0;const ok=(c,m)=>{console.log(c?'  pass':'  FAIL',m);c||bad++};
 for(const w of [1440,390]){console.log('==',w);const ph=w<500,p=await b.newPage({viewport:{width:w,height:ph?844:950},hasTouch:ph,...(E==='firefox'?{}:{isMobile:ph}),acceptDownloads:true});const e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>m.type()=='error'&&e.push(m.text()));const U='http://localhost:8112/#';const T=q=>p.locator(q).first().innerText();const go=async(id,q)=>{await p.goto(U+id);await p.waitForSelector(q)};const shot=n=>p.screenshot({path:`new/n-${n}-${w}.png`});
 await p.goto(U+'home');await p.waitForTimeout(350);await shot('hero-in');await p.waitForTimeout(1500);
 await go('analytics','#replay');await p.click('#replay');await p.waitForTimeout(17500);await shot('race');ok(await T('#replay')==='Stop','replay runs');await p.click('#replay');
