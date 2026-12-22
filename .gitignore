@@ -4,3 +4,4 @@ workbench/e2e/new/
 workbench/e2e/failed
 workbench/e2e/package*.json
 __pycache__/
+workbench/e2e/lh/

@@ -45,12 +45,13 @@ export function music(root) {
     g.globalAlpha = 1; g.fillStyle = k.fg; g.fillRect(clamp(pos * step - 1, 0, W - 2), 0, 2, h);
   }
   function size() {
-    const r = Math.min(devicePixelRatio || 1, 2), w = box.clientWidth, h = box.clientHeight, cap = Math.min(1, Math.sqrt((innerWidth < 700 ? 6e5 : 11e5) / (w * h * r * r || 1))); cv.width = Math.max(1, Math.round(w * r * cap * res)); cv.height = Math.max(1, Math.round(h * r * cap * res));
+    const r = Math.min(devicePixelRatio || 1, 2), w = box.clientWidth, h = box.clientHeight, cap = Math.min(1, Math.sqrt((innerWidth < 700 ? 5e5 : 9e5) / (w * h * r * r || 1))); cv.width = Math.max(1, Math.round(w * r * cap * res)); cv.height = Math.max(1, Math.round(h * r * cap * res));
     W = wc.parentNode.clientWidth; Hh = wc.parentNode.clientHeight; wc.width = W * r; wc.height = Hh * r; wg.setTransform(r, 0, 0, r, 0, 0);
   }
   const avg = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += S[i]; return s / (b - a); };
   function frame(now) {
-    raf = 0; const dt = clamp((now - last) / 1000, .001, .1), go = !au.paused && !au.seeking && au.readyState > 2; last = now; const k = TRACKS[cur], d = data[k.id], real = au.src ? au.currentTime : 0;
+    raf = 0; if (now - last < 12) { raf = requestAnimationFrame(frame); return; } // 60 drawings a second are enough, also on 120 Hz screens
+    const dt = clamp((now - last) / 1000, .001, .1), go = !au.paused && !au.seeking && au.readyState > 2; last = now; const k = TRACKS[cur], d = data[k.id], real = au.src ? au.currentTime : 0;
     if (go) { clk += dt; const off = real - clk; clk += Math.abs(off) > .18 ? off : off * .06; calm = 0; stopAt = now; } else { clk = real; calm = (now - stopAt) / 1000; } // the player reports its time in steps, so it is smoothed here
     const f = clk * 30, i = Math.floor(f), fr = f - i, ready = d?.n && i + 1 < d.n;
     for (let b = 0; b < 16; b++) { const to = go && ready ? (d.v[i * 16 + b] * (1 - fr) + d.v[i * 16 + 16 + b] * fr) / 255 : au.paused && au.src ? rest[b] * .35 : rest[b] * .8; S[b] += (to - S[b]) * (1 - Math.exp(-dt * (to > S[b] ? 34 : 9))); }
