@@ -50,11 +50,6 @@ Software people have to use ¦ Software que la gente tiene que usar
 I design the interface, write the code and test the whole workflow in three browser engines. Customer service taught me to explain things once, clearly. ¦ Diseño la interfaz, escribo el código y pruebo el flujo completo en tres motores de navegador. La atención al cliente me enseñó a explicar las cosas bien a la primera.
 Fix a broken web page ¦ Arreglar una página web
 Write a beat ¦ Crear un ritmo
-For the engineer in the room ¦ Para quien sabe de ingeniería
-Runtime dependencies ¦ Dependencias en ejecución
-Browser engines tested on every change ¦ Motores de navegador probados en cada cambio
-Requests sent with your data ¦ Solicitudes enviadas con tus datos
-Plain JavaScript modules, no build step. Each application loads when you open it and cleans up when you leave. The CSV and Excel readers, MIDI writer, audio scheduler and streaming SHA-256 were written for this site and are covered by tests. ¦ Módulos de JavaScript sin paso de compilación. Cada aplicación se carga al abrirla y libera sus recursos al salir. Los lectores de CSV y Excel, el generador de MIDI, el programador de audio y el SHA-256 por bloques se escribieron para este sitio y tienen pruebas.
 Music ¦ Música
 Music I write and produce ¦ Música que compongo y produzco
 Ambient and house, made under the name NOVALENTI. The picture follows the lows, mids and highs of each track. ¦ Ambient y house, con el nombre NOVALENTI. La imagen sigue los graves, medios y agudos de cada pista.
@@ -70,6 +65,20 @@ Position in ¦ Posición en
 This track couldn’t play. Check your connection and try again. ¦ No se pudo reproducir. Revisa tu conexión e inténtalo de nuevo.
 Ambient and house by NOVALENTI ¦ Ambient y house de NOVALENTI
 Terms and privacy ¦ Términos y privacidad
+I’m available for remote jobs, contracts and freelance projects. ¦ Estoy disponible para empleos remotos, contratos y proyectos independientes.
+Hire me ¦ Contrátame
+Questions an engineer would ask ¦ Lo que preguntaría un ingeniero
+How is it tested? ¦ ¿Cómo se prueba?
+About 200 checks run in Chromium, Firefox and WebKit after every change, at desktop and phone sizes. ¦ Unas 200 comprobaciones se ejecutan en Chromium, Firefox y WebKit después de cada cambio, en tamaños de escritorio y de celular.
+How fast is it? ¦ ¿Qué tan rápido es?
+See the benchmarks ¦ Ver las mediciones
+What does it depend on? ¦ ¿De qué depende?
+Nothing at run time. It is plain JavaScript modules, including the CSV and Excel readers, the MIDI writer, the audio scheduler and SHA-256 for large files. ¦ De nada externo al ejecutarse. Son módulos de JavaScript, incluidos los lectores de CSV y Excel, el generador de MIDI, el programador de audio y el SHA-256 para archivos grandes.
+What if someone opens a hostile file? ¦ ¿Y si alguien abre un archivo malicioso?
+It stays text. A content policy blocks outside code, and every application is tested with files made to break it. ¦ Se trata solo como texto. Una política de contenido bloquea el código externo, y las aplicaciones se prueban con archivos hechos para romperlas.
+Read that test ¦ Ver esa prueba
+Hire me for a job, a contract or a project ¦ Contrátame para un puesto, un contrato o un proyecto
+I’m available for remote employment, contract work and freelance projects. Pick the closest fit, and your email opens with a few prompts filled in. ¦ Estoy disponible para empleo remoto, trabajo por contrato y proyectos independientes. Elige la opción más cercana y tu correo se abrirá con algunas preguntas de guía.
 Read the source ¦ Ver el código
 See the test runs ¦ Ver las pruebas
 Banking taught me that one wrong record has a person on the other end of it. Research taught me to keep looking until the numbers agree. ¦ La banca me enseñó que detrás de cada registro equivocado hay una persona. La investigación me enseñó a seguir buscando hasta que los números cuadren.
@@ -91,8 +100,6 @@ Service Team Member ¦ Miembro del equipo de servicio
 Newport Creamery, Cranston. I served customers, processed payments and trained new team members. ¦ Newport Creamery, Cranston. Atendí clientes, procesé pagos y capacité a nuevos compañeros.
 Education ¦ Formación
 Entrepreneurship studies, Community College of Rhode Island, 2020. Google Data Analytics Foundations through Coursera, in progress. ¦ Estudios de emprendimiento, Community College of Rhode Island, 2020. Curso Foundations de Google Data Analytics en Coursera, en curso.
-Tell me what isn’t working ¦ Cuéntame qué no está funcionando
-A short description is enough to start. Pick the closest fit, and your email opens with a few prompts filled in. ¦ Basta con una descripción breve. Elige la opción más cercana y tu correo se abrirá con algunas preguntas de guía.
 A role on your team ¦ Un puesto en tu equipo
 Full-time or part-time, remote. ¦ Tiempo completo o parcial, remoto.
 Contract work ¦ Trabajo por contrato
@@ -968,6 +975,7 @@ const d = s => s.replace(/\b([A-Z][a-z]{2})[a-z]* (\d{1,2})\b/g, (m, a, b) => ME
 /* A scope such as “Returns by email”. */
 const scope = (s, t) => s === 'All requests' ? 'El total de solicitudes' : s.replace(/^(.+?) by (\w+)$/, (_, a, b) => `${t(a)} por ${low(t(b[0].toUpperCase() + b.slice(1)))}`).replace(/^\w+$/, m => t(m));
 export const patterns = [
+  [/^Lighthouse gives the home page (\d+) out of 100 for speed on a phone and (\d+) on a desktop, measured on December (\d+), 2026\.$/, 'Lighthouse le da a la página de inicio $1 de 100 en velocidad en un celular y $2 en una computadora, según la medición del $3 de diciembre de 2026.'],
   [/^Opening (.+)…$/, 'Abriendo $1…'], [/^(.+) didn’t load$/, 'No se pudo cargar $1'], [/^(.+) is ready in your downloads$/, (m) => `${m[1]} está listo en tus descargas`],
   [/^(\d+) records? out of (\d+) (?:is|are) out of line\. Tap one to straighten it\.$/, m => `${n1(m[1], 'registro', 'registros')} de ${m[2]} ${m[1] === '1' ? 'está torcido' : 'están torcidos'}. Toca uno para enderezarlo.`], [/^(\d+) records? left\.$/, m => `${m[1] === '1' ? 'Queda' : 'Quedan'} ${n1(m[1], 'registro', 'registros')}.`], [/^All (\d+) records agree\.$/, 'Los $1 registros coinciden.'],
   [/^([A-Z][a-z]{2}) (\d{1,2})$/, m => d(m[0])], [/^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/, m => MES[m[1]] ? `${m[2]} de ${MES[m[1]]} de ${m[3]}` : m[0]],

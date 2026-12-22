@@ -31,17 +31,18 @@ export function impulse(c, seconds, power = 3.2) {
   return b;
 }
 /* Look-ahead scheduler: a coarse timer queues notes slightly early on the sample-accurate audio clock. */
-export function transport(stepLength, play, onStep) {
+export function transport(stepLength, play, onStep, ready) {
   let timer = null, next = 0, step = 0, raf = 0, queue = [];
   const tick = () => {
     if (!ctx || ctx.state !== 'running') return;
-    if (next < ctx.currentTime - .2) next = ctx.currentTime + .05; // returned from background: resume cleanly instead of bursting
+    if (next < ctx.currentTime - .5) next = ctx.currentTime + .05; // returned from the background: start again from here
+    while (next < ctx.currentTime - .01 && stepLength(step) < .5) { next += stepLength(step); step++; } // the computer fell behind: skip the missed steps and stay in time, instead of playing them all at once
     while (next < ctx.currentTime + .14) { play(ctx, step, next); queue.push([step, next]); next += stepLength(step); step++; }
   };
   const draw = () => { while (queue.length && queue[0][1] <= (ctx?.currentTime ?? 0)) onStep(queue.shift()[0]); raf = requestAnimationFrame(draw); };
   return {
     get on() { return timer !== null; },
-    async start() { if (timer !== null) return; timer = 0; const s = ++session; try { await wake(); } catch (e) { timer = null; throw e; } if (s !== session) { timer = null; return; } step = 0; queue = []; next = ctx.currentTime + .06; tick(); timer = setInterval(tick, 25); raf = requestAnimationFrame(draw); },
+    async start() { if (timer !== null) return; timer = 0; const s = ++session; try { await wake(); } catch (e) { timer = null; throw e; } if (s !== session) { timer = null; return; } step = 0; queue = []; ready?.(ctx); next = ctx.currentTime + .06; tick(); timer = setInterval(tick, 25); raf = requestAnimationFrame(draw); },
     stop() { session++; clearInterval(timer); timer = null; cancelAnimationFrame(raf); queue = []; onStep(-1); }
   };
 }

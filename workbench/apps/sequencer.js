@@ -58,7 +58,7 @@ export default function mount(root) {
   const tr = transport(i => stepAt(st, i), (c, i, t) => { const o = order(), k = stutter >= 0 ? stutter + (i - stutter) % 2 : i; if (stutter === -2) stutter = i - i % 2; engine(c).play(st, st.pats[o[Math.floor(k / 16) % o.length]], k % 16, t); }, i => {
     if (i >= 0) { at = i % 16; atT = performance.now(); const o = order(), p = st.pats[o[Math.floor(i / 16) % o.length]]; p.m[i % 16].forEach(x => { L[x] = 1; }); p.d.forEach((d, k) => { if (d[i % 16]) D[k] = 1; }); show(); }
     $$('.now', root).forEach(n => n.classList.remove('now')); if (i < 0) { lcd(); return; } const o = order(), p = o[Math.floor(i / 16) % o.length]; if (p !== st.cur) { st.cur = p; draw(); } if (i % 16 === 0 || i % 8 === 0) { const pg = i % 16 < 8 ? 0 : 1; if (pg !== page && getComputedStyle(q('.fm-pages')).display !== 'none') { page = pg; pages(); } } $$(`[data-s="${i % 16}"]`, root).forEach(n => n.classList.add('now')); lcd(i % 16);
-  });
+  }, c => engine(c));
   const lcd = i => { q('#lcd').innerHTML = `<b>${st.bpm}</b> BPM <span>${machine(st).name}</span><span>${NOTES[st.key]} ${st.scale.toLowerCase()}</span><i>${range(16, k => `<u class="${k === i ? 'x' : ''}"></u>`).join('')}</i>`; };
   const pages = () => { q('#grid').dataset.page = page; $$('[data-pg]', root).forEach(b => b.setAttribute('aria-pressed', +b.dataset.pg === page)); };
   function draw() {
@@ -74,7 +74,8 @@ export default function mount(root) {
   /* The stage: each machine draws itself from the notes that are sounding. It sleeps when the music does. */
   const cv = q('#stage2'), skinOf = (M, d = D) => ({ pad: M.pad, bench: M.bench, ink: '#160700', kick: d[0], snare: Math.max(d[1], d[3]), hat: d[2] });
   function paintOn(el, M, t, lv, dr) { const w = el.clientWidth, h = el.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w) return; if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) { el.width = Math.round(w * d); el.height = Math.round(h * d); } const g = el.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.globalAlpha = 1; g.lineCap = 'butt'; M.draw(g, w, h, t, lv, skinOf(M, dr)); g.globalAlpha = 1; }
-  function show() { if (anim || still) { if (still) paintOn(cv, machine(st), 1, L, D); return; } let last = performance.now(); const f = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; seen += dt; let e = 0; for (const a of [L, D]) for (let i = 0; i < a.length; i++) { a[i] = a[i] < .01 ? 0 : a[i] * Math.exp(-dt * (a === D ? 9 : 4.2)); e += a[i]; } paintOn(cv, machine(st), seen, L, D); anim = (tr.on || e > .02) && cv.isConnected ? requestAnimationFrame(f) : 0; }; anim = requestAnimationFrame(f); }
+  let vis = true; const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && tr.on) show(); }); io.observe(cv);
+  function show() { if (!vis) return; if (anim || still) { if (still) paintOn(cv, machine(st), 1, L, D); return; } let last = performance.now(); const f = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; seen += dt; let e = 0; for (const a of [L, D]) for (let i = 0; i < a.length; i++) { a[i] = a[i] < .01 ? 0 : a[i] * Math.exp(-dt * (a === D ? 9 : 4.2)); e += a[i]; } paintOn(cv, machine(st), seen, L, D); anim = (tr.on || e > .02) && cv.isConnected && vis ? requestAnimationFrame(f) : 0; }; anim = requestAnimationFrame(f); }
   const dress = () => { const M = machine(st), a = root.closest('.app').style; a.setProperty('--bench', M.bench); a.setProperty('--pad', M.pad); $$('[data-mc]', root).forEach(b => b.setAttribute('aria-pressed', b.dataset.mc === (st.machine || 'stock'))); if (!anim) paintOn(cv, M, seen, L, D); };
   q('#shelf').innerHTML = Object.entries(MACHINES).map(([k, M]) => `<button data-mc="${k}" style="--c:${M.bench}"><canvas aria-hidden="true"></canvas><b>${M.name}</b><small>${M.line}</small></button>`).join('');
   const shelf = () => Object.values(MACHINES).forEach((M, i) => paintOn($$('#shelf canvas', root)[i], M, 1.3 + i, [.1, .8, 0, .5, 0, .9, .2, 0], [.3, 0, .2, 0]));
@@ -117,5 +118,5 @@ export default function mount(root) {
     { title: 'Shape the sound.', text: 'Bite makes it sharper. Brightness opens it up.', action: 'Twist everything', run() { Object.assign(st.sound, { ratio: st.sound.ratio % 4 + 1, depth: 80, decay: 60, echo: 60 }); shaped = true; all(); }, done: () => shaped },
     { title: 'Keep it.', text: 'Export a stereo WAV, or MIDI for your own music software.', action: 'Export audio', run: wav, done: () => exported }
   ], { title: 'That’s yours.', text: 'Try patterns B to D, then play them in a row.' });
-  draw(); panels(); pads(); dress(); const ro = new ResizeObserver(() => requestAnimationFrame(() => { dress(); shelf(); })); ro.observe(root); return () => { ro.disconnect(); cancelAnimationFrame(anim); tr.stop(); sleep(); ac.abort(); };
+  draw(); panels(); pads(); dress(); const ro = new ResizeObserver(() => requestAnimationFrame(() => { dress(); shelf(); })); ro.observe(root); return () => { ro.disconnect(); io.disconnect(); cancelAnimationFrame(anim); tr.stop(); sleep(); ac.abort(); };
 }

@@ -16,7 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e4e7eb" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/display-500.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/display-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/text-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
 <script>try{const t=JSON.parse(localStorage.getItem('vh:theme'));if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
@@ -26,7 +27,7 @@
 <div id="site">
 <header class="bar">
   <a class="name" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h6v22H3zM13 5h6v22h-6z"/><path d="M23 5h6v22h-6z" transform="rotate(14 26 16)" class="off"/></svg>Valentino Herrera</a>
-  <nav aria-label="Main"><a href="#work">Applications</a><a href="#listen">Music</a><a href="#about">Background</a><a href="#resume">Résumé</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="#work">Applications</a><a href="#about">Background</a><a href="#resume">Résumé</a><a href="#listen">Music</a><a class="hire" href="#contact">Hire me</a></nav>
   <button class="quiet" data-lang translate="no" lang="es">Español</button>
   <button id="find" class="quiet" aria-haspopup="dialog">Search <kbd>⌘K</kbd></button>
   <button id="theme" class="quiet icon" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
@@ -37,6 +38,7 @@
   <div class="say">
     <h1>I find what doesn’t add up, then build the tool that fixes it.</h1>
     <p>I’m Valentino Herrera. I work across technology, data, automation and operations. Research, banking and logistics taught me where things go wrong. The eight applications below show how I put them right. Open one and use it.</p>
+    <p class="avail"><a href="#contact">I’m available for remote jobs, contracts and freelance projects.</a></p>
     <p class="go"><a class="btn main" href="#work">See the applications</a><a class="btn" href="#resume">Open my résumé</a></p>
   </div>
   <div class="field">
@@ -51,27 +53,12 @@
   <div class="wall" id="wall"></div>
 </section>
 
-<section class="music" id="listen">
-  <h2>Music I write and produce</h2>
-  <p>Ambient and house, made under the name NOVALENTI. The picture follows the lows, mids and highs of each track.</p>
-  <div class="tracks" id="tracks"></div>
-</section>
-
 <section class="skills">
   <h2>What I can take off your hands</h2>
   <div class="cols">
     <article><h3>Numbers nobody trusts</h3><p>I check records for duplicates, gaps and bad formats, correct them, and report what changed. It’s part of my job today, and I built tools that do it.</p><p class="kit">Excel, Google Sheets, SQL, Python, Power BI, Tableau</p><p><a href="#audit">Clean a messy customer list</a><br><a href="#analytics">Find out why requests slowed down</a></p></article>
     <article><h3>Work that repeats itself</h3><p>I turn a manual routine into a script, an internal tool or a connected workflow, with checks that stop bad data before it spreads.</p><p class="kit">Python, REST APIs, Zapier, Make, n8n, GitHub Actions</p><p><a href="#aetheris">Attack a guarded API</a><br><a href="#vault">See a changed file get caught</a></p></article>
     <article><h3>Software people have to use</h3><p>I design the interface, write the code and test the whole workflow in three browser engines. Customer service taught me to explain things once, clearly.</p><p class="kit">JavaScript, TypeScript, React, Node.js, FastAPI, Playwright, Web Audio, C</p><p><a href="#qa">Fix a broken web page</a><br><a href="#sequencer">Write a beat</a></p></article>
-  </div>
-</section>
-
-<section class="proof">
-  <div class="proofin">
-    <h2>For the engineer in the room</h2>
-    <dl><div><dt>Runtime dependencies</dt><dd>0</dd></div><div><dt>Browser engines tested on every change</dt><dd>3</dd></div><div><dt>Requests sent with your data</dt><dd>0</dd></div></dl>
-    <p>Plain JavaScript modules, no build step. Each application loads when you open it and cleans up when you leave. The CSV and Excel readers, MIDI writer, audio scheduler and streaming SHA-256 were written for this site and are covered by tests.</p>
-    <p class="go"><a class="btn" href="https://github.com/NOVALENTI/NOVALENTI/tree/main/workbench">Read the source</a><a class="btn" href="https://github.com/NOVALENTI/NOVALENTI/actions/workflows/browsers.yml">See the test runs</a></p>
   </div>
 </section>
 
@@ -92,9 +79,27 @@
   </ol>
 </section>
 
+<section class="proof">
+  <div class="proofin">
+    <h2>Questions an engineer would ask</h2>
+    <ul class="asks">
+      <li><h3>How is it tested?</h3><p>About 200 checks run in Chromium, Firefox and WebKit after every change, at desktop and phone sizes. <a href="https://github.com/NOVALENTI/NOVALENTI/actions/workflows/browsers.yml">See the test runs</a></p></li>
+      <li><h3>How fast is it?</h3><p>Lighthouse gives the home page 97 out of 100 for speed on a phone and 100 on a desktop, measured on December 22, 2026. <a href="https://github.com/NOVALENTI/NOVALENTI/actions/workflows/benchmarks.yml">See the benchmarks</a></p></li>
+      <li><h3>What does it depend on?</h3><p>Nothing at run time. It is plain JavaScript modules, including the CSV and Excel readers, the MIDI writer, the audio scheduler and SHA-256 for large files. <a href="https://github.com/NOVALENTI/NOVALENTI/tree/main/workbench">Read the source</a></p></li>
+      <li><h3>What if someone opens a hostile file?</h3><p>It stays text. A content policy blocks outside code, and every application is tested with files made to break it. <a href="https://github.com/NOVALENTI/NOVALENTI/blob/main/workbench/e2e/e5.cjs">Read that test</a></p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="music" id="listen">
+  <h2>Music I write and produce</h2>
+  <p>Ambient and house, made under the name NOVALENTI. The picture follows the lows, mids and highs of each track.</p>
+  <div class="tracks" id="tracks"></div>
+</section>
+
 <section class="contact" id="contact">
-  <h2>Tell me what isn’t working</h2>
-  <p>A short description is enough to start. Pick the closest fit, and your email opens with a few prompts filled in.</p>
+  <h2>Hire me for a job, a contract or a project</h2>
+  <p>I’m available for remote employment, contract work and freelance projects. Pick the closest fit, and your email opens with a few prompts filled in.</p>
   <div class="paths" id="paths"></div>
   <p class="addr"><span id="addr">valentinoherreraofficial@gmail.com</span><button id="copy">Copy address</button></p>
   <p class="else" id="links"></p>

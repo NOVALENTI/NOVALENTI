@@ -1,5 +1,7 @@
 <a href="https://novalenti-workbench.onrender.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="workbench/img/banner-dark.svg"><img src="workbench/img/banner-light.svg" alt="Valentino Herrera. I find what doesn’t add up, then build the tool that fixes it." width="100%"></picture></a>
 
+**Available for remote jobs, contracts and freelance projects.** [Get in touch](#work-with-me)
+
 I work across technology, data, automation and operations. Research, banking and logistics taught me where things go wrong, and that one wrong record has a person on the other end of it. I build tools that catch those mistakes, explain them, and fix them.
 
 **[Open the Workbench](https://novalenti-workbench.onrender.com/)** to use all eight applications in your browser, in English or Spanish. Nothing to install, and nothing you open is uploaded.

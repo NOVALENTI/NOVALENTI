@@ -28,6 +28,7 @@ Open `http://localhost:8000`. Opening `index.html` as a file won’t work, becau
 | `lib/data.js`, `lib/xlsx.js` | CSV, Excel, dates, statistics |
 | `lib/sha256.js` | SHA-256 for large files, run in a worker |
 | `lib/audio.js` | Scheduler, WAV and MIDI writers |
+| `e2e/bench.cjs`, `e2e/lh.cjs` | Benchmarks of the deployed site: Lighthouse, memory, processor, frames and audio |
 | `e2e/` | Browser tests for every workflow, run in Chromium, Firefox and WebKit |
 | `fonts/` | Inter and Bitter and Crimson Text (SIL Open Font License), TeX Gyre Heros (GUST Font License), subset to Latin |
 

@@ -20,8 +20,8 @@ export function music(root) {
     <div class="ms-bot"><div class="ms-row"><button class="ms-play">${svg(ICON.play)}</button><p class="ms-time" translate="no"><span>0:00</span> / <span></span></p><div class="ms-eq" aria-hidden="true">${['Low', 'Mid', 'High'].map(n => `<p><i></i><span>${n}</span></p>`).join('')}</div></div>
     <div class="ms-wave"><canvas aria-hidden="true"></canvas><input type="range" min="0" step="1" value="0"></div></div></div>
     <ol class="ms-list">${TRACKS.map((k, i) => `<li><button data-i="${i}" style="--bg:${k.bg};--fg:${k.fg};--c:${k.c[1]}"><b translate="no">${esc(k.name)}</b><span>${k.kind}</span> <span translate="no">${clock(D[k.id].sec)}</span>${mini(k)}</button></li>`).join('')}</ol>`;
-  const q = s => $(s, root), box = q('.ms'), cv = q('.ms-cv'), wc = q('.ms-wave canvas'), wg = wc.getContext('2d'), range = q('.ms-wave input'), ink = $$('.ms-eq i', root), playB = q('.ms-play');
-  let cur = 0, letters = [], tri = [], rest, data = {}, paint = null, lib = null, seen = false, raf = 0, last = 0, clk = 0, T = 0, calm = 0, stopAt = 0, res = 1, slow = 0, count = 0, W = 0, Hh = 0;
+  const q = s => $(s, root), box = q('.ms'), wc = q('.ms-wave canvas'), wg = wc.getContext('2d'), range = q('.ms-wave input'), ink = $$('.ms-eq i', root), playB = q('.ms-play');
+  let cv = q('.ms-cv'), cur = 0, letters = [], tri = [], rest, data = {}, paint = null, lib = null, seen = false, raf = 0, last = 0, clk = 0, T = 0, calm = 0, stopAt = 0, res = 1, slow = 0, count = 0, W = 0, Hh = 0;
   const S = new Float32Array(16), A = new Float32Array(8).fill(99), N = new Float32Array(8), st = { px: .5, py: .5, T: 0, L: 0, M: 0, H: 0, K: 0, S, A, N }, aim = { x: .5, y: .5 };
 
   async function load(id) {
@@ -60,7 +60,7 @@ export function music(root) {
     if (paint && !still.matches) { if (!paint(k.scene, st)) cv.hidden = true; }
     if (!still.matches) for (const l of letters) { const v = S[l.dataset.b] * (go ? 1 : Math.exp(-calm * 3)); l.style.transform = `translateY(${(-v * .1).toFixed(3)}em) scaleY(${(1 + v * .26).toFixed(3)})`; }
     ink.forEach((n, z) => n.style.transform = `scaleX(${clamp([st.L, st.M, st.H][z] * 1.25, .02, 1).toFixed(3)})`); wave(real, go && !still.matches);
-    if (go) { slow += dt; if (++count === 50) { if (slow / 50 > .025 && res > .4) { res *= .8; size(); } slow = count = 0; } } // draws fewer pixels when a device can't keep up
+    if (go) { slow += dt; if (++count === 24) { const a = slow / 24; if (a > .024) { if (res > .36) { res = Math.max(.35, res * clamp(.019 / a, .45, .85)); size(); } else if (a > .045 && !flat) still2d(); } slow = count = 0; } } // draws fewer pixels when a device can't keep up
     if (seen && !document.hidden && (go || calm < 1.6)) raf = requestAnimationFrame(frame); else letters.forEach(l => l.style.transform = '');
   }
   function kick() { stopAt = performance.now(); calm = 0; if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
@@ -81,7 +81,10 @@ export function music(root) {
   for (const ev of ['play', 'pause', 'timeupdate', 'seeked', 'playing']) au.addEventListener(ev, () => { draw(); if (ev !== 'timeupdate') kick(); }); au.addEventListener('ended', () => go(cur + 1));
   new ResizeObserver(() => requestAnimationFrame(() => { size(); if (!raf) wave(au.src ? au.currentTime : 0, false); kick(); })).observe(box); document.addEventListener('visibilitychange', kick); addEventListener('lang', draw);
   /* The graphics code is fetched only when someone scrolls near the section. */
-  const wake = async () => { if (lib) return; lib = import('./scenes.js'); try { const m = await lib; paint = m.painter(cv) || m.stills(cv, id => `music/${TRACKS.find(k => k.scene === id).id}.jpg`); } catch { paint = null; } cv.hidden = !paint; if (paint && still.matches) { S.set(rest); st.L = avg(0, 5); st.M = avg(5, 11); st.H = avg(11, 16); st.T = T; paint(TRACKS[cur].scene, st); } size(); kick(); };
+  /* Last resort for a graphics chip that can't manage even a small picture: swap in the moving stills. */
+  const pics = id => `music/${TRACKS.find(k => k.scene === id).id}.jpg`; let flat = false;
+  async function still2d() { flat = true; const m = await lib, n = cv.cloneNode(); cv.replaceWith(n); cv = n; res = 1; paint = m.stills(cv, pics); size(); }
+  const wake = async () => { if (lib) return; lib = import('./scenes.js'); try { const m = await lib; paint = m.painter(cv) || (flat = true, m.stills(cv, pics)); } catch { paint = null; } cv.hidden = !paint; if (paint && still.matches) { S.set(rest); st.L = avg(0, 5); st.M = avg(5, 11); st.H = avg(11, 16); st.T = T; paint(TRACKS[cur].scene, st); } size(); kick(); };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); paint = null; }); cv.addEventListener('webglcontextrestored', () => { lib = null; wake(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { wake(); kick(); } }, { rootMargin: '120px' }).observe(box);
   choose(0);

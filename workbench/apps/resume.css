@@ -17,3 +17,4 @@
 @media(max-width:700px){.app-resume .appbody{padding-inline:10px}.rz-sum{min-height:0;font-size:17px}.rz-lens{flex-wrap:nowrap;overflow-x:auto;margin-inline:-10px;padding:2px 10px}.rz-lens button{flex:none}.rz-cards,.rz-get{grid-template-columns:minmax(0,1fr)}.rz-job{grid-template-columns:minmax(0,1fr);gap:4px}.rz-years span:nth-child(even){visibility:hidden}.app .rz-time .mus b{white-space:normal;flex:0 1 auto;font-size:14px}.app .rz-board tbody th button{font-size:14px;max-width:132px;line-height:1.2}}
 .rz{overflow-x:clip}
 .rz-ans h4{margin:14px 0 0;font-size:16px}.rz-fit .rz-ans li p,.rz-fit .rz-ans [data-kind=where] p{margin:6px 0 0}.rz-ans .rz-lead{border:0!important;margin:0!important}.rz-ans [data-kind=excluded] b{font-weight:500}
+.rz-open{margin-top:12px;font-weight:600}

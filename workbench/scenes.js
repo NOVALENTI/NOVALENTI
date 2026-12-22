@@ -52,9 +52,11 @@ export function stills(cv, src) {
   const g = cv.getContext('2d'), img = {}; if (!g) return null;
   return function paint(id, s) { const m = img[id] ??= Object.assign(new Image(), { src: src(id) }); if (!m.complete || !m.naturalWidth) return true; const z = Math.max(cv.width / m.width, cv.height / m.height) * (1.08 + .07 * s.L + .025 * s.K), w = m.width * z, h = m.height * z; g.globalAlpha = 1; g.drawImage(m, (cv.width - w) * (.5 + (s.px - .5) * .3), (cv.height - h) / 2, w, h); g.globalAlpha = Math.max(0, .34 - .3 * s.K - .2 * s.M); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); return true; };
 }
+/* Without a graphics card these scenes would run on the processor and take all of it. Checked on a spare canvas, because a canvas can't change its mind. */
+function noCard() { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return true; const i = g.getExtension('WEBGL_debug_renderer_info'), n = i ? g.getParameter(i.UNMASKED_RENDERER_WEBGL) : ''; g.getExtension('WEBGL_lose_context')?.loseContext(); return !location.search.includes('scenes') && /swiftshader|llvmpipe|software|basic render/i.test(n); }
 /* Compiles a scene when it is first needed. Returns null when the browser has no WebGL 2, and stills() takes over. */
 export function painter(cv) {
-  const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); if (!gl) return null;
+  if (noCard()) return null; const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); if (!gl) return null;
   const made = {}, sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   function program(id) {

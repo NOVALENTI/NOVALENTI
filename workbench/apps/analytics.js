@@ -81,7 +81,7 @@ export default function mount(root) {
     const M = model(), within = a => a.length ? 100 * a.filter(r => r.h <= S.target).length / a.length : null, wl = w => nice(first + w * 7 * DAY);
     q('#say').textContent = sentence(M);
     const kp = [['Requests', M.now.length, M.before.length, v => v, 0], ['Average time', mean(M.cN.map(r => r.h)), mean(M.cB.map(r => r.h)), hrs, 1], [`Within ${S.target} h`, within(M.cN), within(M.cB), v => v === null ? 'none' : Math.round(v) + '%', -1], ['Still open', M.now.filter(r => r.open).length, M.before.filter(r => r.open).length, v => v, 1]];
-    q('#kpi').innerHTML = kp.map(([k, v, b, f]) => `<div><dt>${k}</dt><dd>${f(v)}</dd><small>${M.before.length && b !== null ? `was ${f(b)}` : 'no earlier period'}</small></div>`).join('');
+    q('#kpi').innerHTML = kp.map(([k, v, b, f]) => `<div><dt>${k}</dt><dd>${f(v)}</dd><dd class="was">${M.before.length && b !== null ? `was ${f(b)}` : 'no earlier period'}</dd></div>`).join('');
     const opts = sel => range(M.n, w => `<option value="${w}" ${w === sel ? 'selected' : ''}>${wl(w)}</option>`).join(''); q('#fw').innerHTML = opts(S.from); q('#tw').innerHTML = opts(S.to);
     chart(M, wl);
     q('#why').textContent = !M.byKey ? 'This is the finest breakdown available.' : !M.dec ? 'There is no earlier period of the same length to compare with.' : `Compared with the ${plural(M.len, 'week')} before. Bars add up to the full change of ${M.dec.change >= 0 ? '+' : '−'}${Math.abs(M.dec.change).toFixed(1)} hours. Select one to look inside it.`;
