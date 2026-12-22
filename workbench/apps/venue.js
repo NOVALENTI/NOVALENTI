@@ -52,7 +52,7 @@ export function venue(cv, { rooms, enter, use }) {
     const e = 1 - Math.exp(-dt * 3.5); cam.x += (clamp(me.x, 4, W - 4) - cam.x) * e; cam.y += (5 - cam.y) * e; draw(); raf = on && seen && !document.hidden && cv.isConnected ? requestAnimationFrame(frame) : 0;
   }
   const run = () => { if (!raf && on && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }); io.observe(cv); document.addEventListener('visibilitychange', run); const ro = new ResizeObserver(() => { if (!raf) draw(); }); ro.observe(cv);
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }); io.observe(cv); document.addEventListener('visibilitychange', run); const ro = new ResizeObserver(() => requestAnimationFrame(() => { if (!raf) draw(); })); ro.observe(cv);
   cv.onclick = e => { if (!on) start(); const r = cv.getBoundingClientRect(), z = clamp(r.width / 980, .72, 1.25), [cx, cy] = iso(cam.x, cam.y), X = (e.clientX - r.left - r.width / 2) / z + cx, Y = (e.clientY - r.top - r.height * .56) / z + cy, x = (X / TW + Y / TH) / 2, y = (Y / TH - X / TW) / 2; if (near && x > near.x - .5 && x < near.x + near.w + .5 && y < near.y + 1.8 && y > -2) return act(); me.path = route(clamp(x, .5, W - .5), clamp(y, .7, D - .5)); };
   cv.onkeydown = e => { if (/^Arrow/.test(e.key)) { e.preventDefault(); if (!on) start(); keys.add(e.key); } if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } }; cv.onkeyup = e => keys.delete(e.key); cv.onblur = () => keys.clear();
   function start() { if (!on) { on = true; enter(room); } run(); }

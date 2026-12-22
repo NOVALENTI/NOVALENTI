@@ -74,5 +74,5 @@ export default function mount(root) {
     { title: 'Most of the votes are in.', text: 'Close the vote and the room moves to the winner. A tie is refused.', action: 'Close the vote', run() { run(false); act(endpoll); }, done: () => moved },
     { title: 'End the night.', text: 'Close the doors and keep the record.', action: 'Close and download the log', run() { run(false); act(() => S.phase === 'live' && S.close()); csv(); }, done: () => saved }
   ], { title: 'Good night.', text: 'Try a capacity of 20 next and see how the line behaves.', action: 'Start a new session', run: fresh });
-  const ro = new ResizeObserver(curve); ro.observe(q('.nw-curve')); draw(); return () => { V.stop(); tr.stop(); sleep(); clearInterval(timer); ac.abort(); ro.disconnect(); };
+  const ro = new ResizeObserver(() => requestAnimationFrame(curve)); ro.observe(q('.nw-curve')); draw(); return () => { V.stop(); tr.stop(); sleep(); clearInterval(timer); ac.abort(); ro.disconnect(); };
 }

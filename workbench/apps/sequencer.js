@@ -117,5 +117,5 @@ export default function mount(root) {
     { title: 'Shape the sound.', text: 'Bite makes it sharper. Brightness opens it up.', action: 'Twist everything', run() { Object.assign(st.sound, { ratio: st.sound.ratio % 4 + 1, depth: 80, decay: 60, echo: 60 }); shaped = true; all(); }, done: () => shaped },
     { title: 'Keep it.', text: 'Export a stereo WAV, or MIDI for your own music software.', action: 'Export audio', run: wav, done: () => exported }
   ], { title: 'That’s yours.', text: 'Try patterns B to D, then play them in a row.' });
-  draw(); panels(); pads(); dress(); const ro = new ResizeObserver(() => { dress(); shelf(); }); ro.observe(root); return () => { ro.disconnect(); cancelAnimationFrame(anim); tr.stop(); sleep(); ac.abort(); };
+  draw(); panels(); pads(); dress(); const ro = new ResizeObserver(() => requestAnimationFrame(() => { dress(); shelf(); })); ro.observe(root); return () => { ro.disconnect(); cancelAnimationFrame(anim); tr.stop(); sleep(); ac.abort(); };
 }

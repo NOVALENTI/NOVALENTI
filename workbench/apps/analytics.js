@@ -166,6 +166,6 @@ export default function mount(root) {
     { title: 'Find when it began.', text: 'The red ring marks the first week outside the usual range. Select from there to the end.', action: 'Select those weeks', run() { const o = model().weeks.find(x => x.odd); S.from = o ? o.w : S.from; S.to = weekCount(rows) - 1; brushed = true; draw(); }, done: () => brushed },
     { title: 'Write it up.', text: 'The report is built from exactly what you have selected.', action: 'Download report', run: report, done: () => reported }
   ], { title: 'Case closed.', text: 'You went from a vague complaint to a team, a channel, a start date and a written report.', action: 'Start over', run() { reset(); brushed = reported = false; walk.reset(); draw(); } });
-  draw(); let seenW = q('.oa-chart').clientWidth; const ro = new ResizeObserver(() => { const w = q('.oa-chart').clientWidth; if (w !== seenW) { seenW = w; draw(); } }); ro.observe(q('.oa-chart'));
+  draw(); let seenW = q('.oa-chart').clientWidth; const ro = new ResizeObserver(() => { const w = q('.oa-chart').clientWidth; if (w && w !== seenW) { seenW = w; requestAnimationFrame(draw); } }); ro.observe(q('.oa-chart'));
   return () => { halt(); ac.abort(); ro.disconnect(); };
 }

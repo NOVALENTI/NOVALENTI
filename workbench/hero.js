@@ -53,7 +53,7 @@ export function heroField(cv, tally, btn) {
   cv.onpointermove = e => { if (e.pointerType !== 'mouse') return; { const r = cv.getBoundingClientRect(); light = { x: (e.clientX - r.left) / r.width - .5, y: (e.clientY - r.top) / r.height - .5 - .35 }; if (!raf) paint(); } const h = near(e, 24); if (!calm()) { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, ox = (W - cols * cell) / 2 + cell / 2, oy = (H - rows * cell * 1.3) / 2 + cell * .65, k = Math.max(-14, Math.min(14, e.movementX || 0)); if (k) { bars.forEach((b, i) => { const d = Math.hypot(ox + (i % cols) * cell - px, oy + Math.floor(i / cols) * cell * 1.3 - py); if (d < 105) b.vel += k * .011 * (1 - d / 105); }); run(); } } if (h !== hover) { hover = h; cv.style.cursor = h < 0 ? 'crosshair' : 'pointer'; if (!raf) paint(); } };
   cv.onpointerleave = () => { hover = -1; if (!raf) paint(); };
   btn.onclick = () => { const i = bars.findIndex(b => b.bad); if (i < 0) location.hash = 'audit'; else fix(i); };
-  new ResizeObserver(lay).observe(cv); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint); lay();
+  new ResizeObserver(() => requestAnimationFrame(lay)).observe(cv); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint); lay();
   addEventListener('lang', () => { say(); });
   return { paint, wake: () => { lay(); paint(); } };
 }

@@ -106,6 +106,6 @@ export default function mount(root) {
     { title: 'Ask for a variation.', text: 'Lock the layers you like. The rest are rewritten in the same chords.', action: 'New variation', run: vary, done: () => varied },
     { title: 'Take it with you.', text: 'Export a stereo WAV or a four-track MIDI file.', action: 'Export audio', run: wav, done: () => out }
   ], { title: 'Now play over it.', text: 'The keys below follow the same sound.' });
-  const ro = new ResizeObserver(() => { board(); sky(); }); ro.observe(root); draw(); board(); skin();
+  const ro = new ResizeObserver(() => requestAnimationFrame(() => { board(); sky(); })); ro.observe(root); draw(); board(); skin();
   return () => { tr.stop(); sleep(); ac.abort(); ro.disconnect(); cancelAnimationFrame(raf); };
 }
