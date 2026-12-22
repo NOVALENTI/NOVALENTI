@@ -28,7 +28,7 @@ $('#theme').onclick = () => { const t = isDark() ? 'light' : 'dark'; document.do
 
 /* Command palette */
 const pal = $('#palette'), q = $('#q'); let sel = 0;
-const entries = [{ h: '#resume', t: 'Interactive résumé', d: 'Match it to a job, switch language, download the PDF', k: 'resume cv curriculum pdf hire job' }, ...apps.map(a => ({ h: '#' + a.id, t: a.name, d: a.line, k: a.words })), { h: '#about', t: 'Background', d: 'Experience, languages and education', k: 'resume cv job history about' }, { h: '#contact', t: 'Contact', d: 'Roles, projects and questions', k: 'email hire contract freelance' }];
+const entries = [{ h: '#resume', t: 'Interactive résumé', d: 'Check a job posting, switch language, download the PDF', k: 'resume cv curriculum pdf hire job' }, ...apps.map(a => ({ h: '#' + a.id, t: a.name, d: a.line, k: a.words })), { h: '#about', t: 'Background', d: 'Experience, languages and education', k: 'resume cv job history about' }, { h: '#contact', t: 'Contact', d: 'Roles, projects and questions', k: 'email hire contract freelance' }];
 function hits() {
   const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean), m = entries.filter(e => terms.every(t => (e.t + e.d + e.k).toLowerCase().includes(t))); sel = Math.max(0, Math.min(sel, m.length - 1));
   $('#hits').innerHTML = m.map((e, i) => `<a href="${e.h}" class="${i === sel ? 'on' : ''}">${esc(e.t)}<small>${esc(e.d)}</small></a>`).join('') || '<p>Nothing matches. Try “spreadsheet”, “music” or “API”.</p>';

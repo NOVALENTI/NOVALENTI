@@ -27,7 +27,6 @@ test('hub: every machine boots into a valid, savable state', () => { for (const 
 import * as rs from '../resume-data.js';
 test('résumé: private details stay out, both languages are complete, matching shows its evidence', () => {
   for (const L of ['en', 'es']) for (const m of [false, true]) assert.ok(!/undefined|\[object|\(?\d{3}\)?[ .-]?\d{3}[ .-]\d{4}/.test(rs.printHTML(L, m)));
-  const m = rs.match('We need SQL and Java. 5+ years of reporting required.\nPower BI is a plus. Bilingual Spanish. Logistics background. JavaScript.'), y = Object.fromEntries(m.yes.map(x => [x.s, x])); assert.ok(y['SQL'] && y['Reporting'] && y['Power BI'].nice && !y['SQL'].nice && y['English and Spanish'] && y['Logistics operations'] && y['JavaScript']); assert.deepEqual(m.no.map(x => x.s), ['Java']); assert.equal(m.years[0].n, 5); assert.match(y['SQL'].quote, /SQL and Java/);
   const listed = new Set(rs.skills.flatMap(g => g.s)); for (const l of [...rs.jobs.flatMap(j => j.lines), ...rs.projects]) for (const s of l.sk) assert.ok(listed.has(s), s); assert.equal(rs.levelOf('Logistics operations'), 'work'); assert.equal(rs.levelOf('SQL'), 'built'); assert.equal(rs.levelOf('Trello'), 'listed');
   for (const s of ['SQL', 'Python', 'Excel']) assert.ok(!rs.evidence(s).work.length, s + ' is not tied to an employer');
 });
@@ -35,3 +34,69 @@ import { Sha256 } from '../lib/sha256.js'; import { createHash, randomBytes } fr
 test('streaming SHA-256 matches the platform at every block boundary and in uneven pieces', () => { for (let n = 0; n < 200; n++) { const b = randomBytes(n), h = new Sha256(); for (let o = 0; o < n; o += 7) h.update(b.subarray(o, Math.min(n, o + 7))); assert.equal(h.hex(), createHash('sha256').update(b).digest('hex')); } const big = randomBytes(5e6 + 3); assert.equal(new Sha256().update(big).hex(), createHash('sha256').update(big).digest('hex')); });
 test('Excel serial dates', () => { assert.equal(serialDate(46023), '2026-01-01'); assert.equal(serialDate(44561, true), '2026-01-01'); });
 test('aetheris: all attacks stop with guards on, and each guard matters', async () => { const run = async g => { let n = 0; for (const [, url, token] of ae.ATTACKS) if ((await ae.handle({ url, topic: 'x', token }, { token: 'demo-token', hosts: new Set(['docs.example.com']), guards: g }, async () => 'text')).status === 200) n++; return n; }, on = { token: true, host: true, ip: true, extras: true, https: true }; assert.equal(await run(on), 0); assert.ok(await run({ ...on, token: false }) >= 1); assert.ok(await run({ ...on, host: false }) >= 2); assert.ok(await run({ token: false, host: false, ip: false, extras: false, https: false }) >= 8); });
+
+/* Postings are read clause by clause. Each case lists every keyword expected and how the posting asks for it. */
+const POSTINGS = [['No SQL required.','SQL:excluded'],
+  ['No SQL required, but Python is a must.','SQL:excluded|Python:required'],
+  ['SQL is not required.','SQL:excluded'],
+  ['SQL isn’t necessary. Python required.','SQL:excluded|Python:required'],
+  ['Not required: SQL','SQL:excluded'],
+  ['You don’t need SQL or Python.','SQL:excluded|Python:excluded'],
+  ['Excel required, no SQL needed','Excel:required|SQL:excluded'],
+  ['Python required, SQL a plus','Python:required|SQL:preferred'],
+  ['SQL, Python and Excel are required.','SQL:required|Python:required|Excel:required'],
+  ['Required: SQL, Python','SQL:required|Python:required'],
+  ['Applicants without SQL will not be considered.','SQL:required'],
+  ['Not only SQL but also Python is required','SQL:said|Python:required'],
+  ['NoSQL experience required (MongoDB)',''],
+  ['No-SQL databases','Database management:said'],
+  ['Tableau optional; Power BI mandatory','Tableau:preferred|Power BI:required'],
+  ['Requirements:\n- SQL\n- Excel\nNice to have:\n- Tableau\nBenefits:\n- Python training','SQL:required|Excel:required|Tableau:preferred|Python:said'],
+  ['No prior Python experience is required.','Python:excluded'],
+  ['No se requiere SQL. Excel indispensable.','SQL:excluded|Excel:required'],
+  ['SQL no es necesario, Python es deseable','SQL:excluded|Python:preferred'],
+  ['Sin SQL. Se requiere Excel.','SQL:excluded|Excel:required'],
+  ['We use SQL daily.','SQL:said'],
+  ['You will excel in a fast paced team and react quickly. Reports to the manager. Drug test. Security clearance. Rest of the team.',''],
+  ['No SQL experience? No problem! Must know Excel','SQL:excluded|Excel:required'],
+  ['Python with no SQL required','Python:said|SQL:excluded'],
+  ['Java is required. We require SQL. No Java, please.','Java:said|SQL:required'],
+  ['Bilingual English/French required',''],
+  ['Bilingual Spanish required','English and Spanish:required'],
+  ['Spanish not required','English and Spanish:excluded'],
+  ['This is not a SQL role','SQL:excluded'],
+  ['SQL and Excel required but Tableau is not required','SQL:required|Excel:required|Tableau:excluded'],
+  ['Neither SQL nor Python is required','SQL:excluded|Python:excluded'],
+  ['Must have SQL, no exceptions.','SQL:required'],
+  ['Experience with SQL preferred but not required','SQL:preferred'],
+  ['SQL preferred, not required','SQL:preferred'],
+  ['Experience with SQL is required; experience with Java is not','SQL:required|Java:excluded'],
+  ['No coding required',''],
+  ['Python is a must; SQL would be nice to have','Python:required|SQL:preferred'],
+  ['SQL is not a requirement','SQL:excluded'],
+  ['SQL not needed but helpful','SQL:excluded'],
+  ['No degree required','Bachelor’s degree:excluded'],
+  ['Bachelor’s degree not required','Bachelor’s degree:excluded'],
+  ['You will not need Java.','Java:excluded'],
+  ['We do not use Java here.','Java:excluded'],
+  ['This role does not involve SQL.','SQL:excluded'],
+  ['Power BI or Tableau required','Power BI:required|Tableau:required'],
+  ['Preferred qualifications\n• SQL\n• Python\nResponsibilities\n• Build reports','SQL:preferred|Python:preferred|Reporting:said'],
+  ['Not required:\n- SQL\nRequired:\n- Excel','SQL:excluded|Excel:required'],
+  ['Python, SQL (not required), Excel','Python:said|SQL:excluded|Excel:said'],
+  ['Don’t worry if you don’t know SQL.','SQL:excluded'],
+  ['Python required, SQL not required, Tableau preferred','Python:required|SQL:excluded|Tableau:preferred'],
+  ['No experience with Salesforce necessary','Salesforce:excluded'],
+  ['Conocimiento de SQL no requerido; Python obligatorio','SQL:excluded|Python:required'],
+  ['No es necesario saber SQL.','SQL:excluded'],
+  ['At least 3 years of SQL experience.','SQL:required'],
+  ['SQL (preferred), Python (required)','SQL:preferred|Python:required'],
+  ['A degree is required.','Bachelor’s degree:required'],
+  ['Must have SQL. This job can’t be done without Python.','SQL:required|Python:required'],
+  ['It is not true that SQL is required','SQL:said'],
+  ['Never used SQL? Fine.','SQL:excluded']];
+test('job postings: required, preferred, excluded and unclear are told apart', () => { for (const [text, want] of POSTINGS) assert.deepEqual(rs.match(text).all.map(m => `${m.s}:${m.kind}`).sort(), want ? want.split('|').sort() : [], text); });
+test('job postings: location, eligibility and years stay out of the skills', () => {
+  const a = rs.match('Rhode Island residents only. Must be authorized to work in the US without sponsorship. Hybrid, 2 days on-site.\nMust be 18 years of age. We have 20 years in business. 3+ years of experience with SQL.');
+  assert.equal(a.place.length, 2); assert.match(a.place[0], /Rhode Island residents only/); assert.equal(a.elig.length, 2); assert.deepEqual(a.years.map(y => y.n), [3]); assert.deepEqual(a.all.map(m => m.s), ['SQL']); assert.ok(!('score' in a));
+});

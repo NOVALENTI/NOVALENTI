@@ -92,7 +92,7 @@ Address selected. Copy it from here. ¦ Correo seleccionado. Cópialo desde aqu�
 Himalayas profile ¦ Perfil en Himalayas
 Interactive résumé ¦ Currículum interactivo
 Résumé in English (PDF) ¦ Currículum en inglés (PDF)
-Match it to a job, switch language, download the PDF ¦ Compáralo con una vacante, cambia de idioma y descarga el PDF
+Check a job posting, switch language, download the PDF ¦ Revisa una vacante, cambia de idioma y descarga el PDF
 Experience, languages and education ¦ Experiencia, idiomas y formación
 Roles, projects and questions ¦ Puestos, proyectos y preguntas
 © 2026 Valentino Herrera. Built without a framework. Every application runs in your browser and nothing you open is uploaded. ¦ © 2026 Valentino Herrera. Hecho sin frameworks. Todas las aplicaciones funcionan en tu navegador y nada de lo que abras se sube a internet.

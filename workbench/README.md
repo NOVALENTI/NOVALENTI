@@ -32,7 +32,7 @@ Open `http://localhost:8000`. Opening `index.html` as a file won’t work, becau
 ## Test it
 
 ```bash
-npm test                                            # 18 tests, Node 22, no packages to install
+npm test                                            # 20 tests, Node 22, no packages to install
 python3 tests/parity.py path/to/aetheris-public     # JavaScript port against the Python service
 ```
 

@@ -8,7 +8,7 @@ I work across technology, data, automation and operations. Research, banking and
 
 | | |
 | --- | --- |
-| **Hiring for a role** | Open my [interactive résumé](https://novalenti-workbench.onrender.com/#resume) and paste in your job posting. It shows what I can back up, where the proof is, and what’s missing. |
+| **Hiring for a role** | Open my [interactive résumé](https://novalenti-workbench.onrender.com/#resume) and paste in your job posting. It lists the keywords it finds, shows where I’ve used each one, and says what isn’t on my résumé. It isn’t an eligibility check. |
 | **Need a file** | One page: [PDF](workbench/resume/valentino-herrera-resume.pdf), [Word](workbench/resume/valentino-herrera-resume.docx). Master résumé: [PDF](workbench/resume/valentino-herrera-master-resume.pdf), [Word](workbench/resume/valentino-herrera-master-resume.docx). En español: [PDF](workbench/resume/valentino-herrera-curriculum.pdf), [Word](workbench/resume/valentino-herrera-curriculum.docx). |
 | **Contract or freelance** | [Email me](mailto:valentinoherreraofficial@gmail.com?subject=A%20project%20for%20you) with what isn’t working. I work remotely on Eastern Time, in English and Spanish. |
 
