@@ -51,7 +51,7 @@ export function music(root) {
   const avg = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += S[i]; return s / (b - a); };
   function frame(now) {
     raf = 0; if (now - last < 12) { raf = requestAnimationFrame(frame); return; } // 60 drawings a second are enough, also on 120 Hz screens
-    const dt = clamp((now - last) / 1000, .001, .1), go = !au.paused && !au.seeking && au.readyState > 2; last = now; const k = TRACKS[cur], d = data[k.id], real = au.src ? au.currentTime : 0;
+    const gap = now - last, dt = clamp(gap / 1000, .001, .1), go = !au.paused && !au.seeking && au.readyState > 2; last = now; const k = TRACKS[cur], d = data[k.id], real = au.src ? au.currentTime : 0;
     if (go) { clk += dt; const off = real - clk; clk += Math.abs(off) > .18 ? off : off * .06; calm = 0; stopAt = now; } else { clk = real; calm = (now - stopAt) / 1000; } // the player reports its time in steps, so it is smoothed here
     const f = clk * 30, i = Math.floor(f), fr = f - i, ready = d?.n && i + 1 < d.n;
     for (let b = 0; b < 16; b++) { const to = go && ready ? (d.v[i * 16 + b] * (1 - fr) + d.v[i * 16 + 16 + b] * fr) / 255 : au.paused && au.src ? rest[b] * .35 : rest[b] * .8; S[b] += (to - S[b]) * (1 - Math.exp(-dt * (to > S[b] ? 34 : 9))); }
@@ -60,7 +60,7 @@ export function music(root) {
     if (paint && !still.matches) { if (!paint(k.scene, st)) cv.hidden = true; }
     if (!still.matches) for (const l of letters) { const v = S[l.dataset.b] * (go ? 1 : Math.exp(-calm * 3)); l.style.transform = `translateY(${(-v * .1).toFixed(3)}em) scaleY(${(1 + v * .26).toFixed(3)})`; }
     ink.forEach((n, z) => n.style.transform = `scaleX(${clamp([st.L, st.M, st.H][z] * 1.25, .02, 1).toFixed(3)})`); wave(real, go && !still.matches);
-    if (go) { slow += dt; if (++count === 24) { const a = slow / 24; if (a > .024) { if (res > .36) { res = Math.max(.35, res * clamp(.019 / a, .45, .85)); size(); } else if (a > .045 && !flat) still2d(); } slow = count = 0; } } // draws fewer pixels when a device can't keep up
+    if (go && gap < 400) { slow += dt; if (++count === 24) { const a = slow / 24; if (a > .024) { if (res > .36) { res = Math.max(.35, res * clamp(.019 / a, .45, .85)); size(); } else if (a > .045 && !flat) still2d(); } slow = count = 0; } } // draws fewer pixels when a device can't keep up. Longer gaps mean the browser has slowed a hidden window, not that the device is slow.
     if (seen && !document.hidden && (go || calm < 1.6)) raf = requestAnimationFrame(frame); else letters.forEach(l => l.style.transform = '');
   }
   function kick() { stopAt = performance.now(); calm = 0; if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
