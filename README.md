@@ -1,8 +1,18 @@
 # Valentino Herrera
 
-**Data operations · Applied analytics · Software engineering · Workflow automation**
+**Customer support · Data operations · Applied analytics · Software engineering**
 
-I focus on building practical systems that turn information into decisions: data quality, operational reporting, API workflows, browser automation, and interactive software. My professional background spans research and data management, banking customer service, and logistics.
+I work in English and Spanish. At Santander Bank, I researched account and transaction questions and followed up with customers in writing. In my remote work at RCMG, I investigate conflicting records, prepare reports and build tools to automate routine data checks.
+
+## Customer service & support
+
+[**Read my bilingual support samples**](https://github.com/NOVALENTI/NOVALENTI/tree/main/portfolio/customer-support) · [**Explore my support analytics project**](https://github.com/NOVALENTI/NOVALENTI/tree/main/portfolio/support-operations)
+
+The writing samples cover a duplicate payment, a missing appointment and a contact import that skipped five rows. Each fictional case shows what I’d tell the customer, what I’d check and how I’d follow up.
+
+In my analytics project, three simulated support queues had the same closure rate. Comparing resolution times showed that technical cases took more than twice as long as billing or account questions.
+
+**Support tools** · Salesforce, Outlook, Google Workspace, Excel, Notion and Trello
 
 ## AIREA by NOVALEN†I
 
@@ -44,7 +54,7 @@ Python · SQL · SQLite · JavaScript/TypeScript · React · Node.js · REST API
 
 ## Professional focus
 
-Data operations, research and reporting, business operations, quality assurance, and workflow automation. Open to remote opportunities.
+Open to remote roles in bilingual customer support, technical support, data operations, reporting and quality assurance.
 
 **Work inquiries:** valentinoherreraofficial@gmail.com
 
