@@ -3,6 +3,7 @@ export default {
   email: 'valentinoherreraofficial@gmail.com',
   github: 'https://github.com/NOVALENTI',
   himalayas: 'https://himalayas.app/@valentinoherrera1',
-  resume: null,   // e.g. 'valentino-herrera-resume.pdf'. Use a version without your phone number.
+  resume: 'valentino-herrera-resume.pdf',        // made from resume-data.js by tools/make-resume-pdf.mjs
+  resumeEs: 'valentino-herrera-curriculum.pdf',
   booking: null   // e.g. a Calendly or Cal.com link
 };

@@ -4,7 +4,9 @@ I work across software, data and automation. My background is in banking operati
 
 **[Open the Workbench](https://novalenti-workbench.onrender.com/)** to use all eight applications in your browser. Nothing to install, and nothing you open is uploaded.
 
-**Hiring, or have a project?** [Email me](mailto:valentinoherreraofficial@gmail.com?subject=A%20role%20or%20project%20for%20you). I work remotely on Eastern Time, in English and Spanish.
+**Hiring?** Open my [interactive résumé](https://novalenti-workbench.onrender.com/#resume), paste in your job posting and see what matches. Or [download the PDF](workbench/valentino-herrera-resume.pdf) ([español](workbench/valentino-herrera-curriculum.pdf)).
+
+**Have a project?** [Email me](mailto:valentinoherreraofficial@gmail.com?subject=A%20role%20or%20project%20for%20you). I work remotely on Eastern Time, in English and Spanish.
 
 ## Start with one of these
 
@@ -14,8 +16,8 @@ I work across software, data and automation. My background is in banking operati
 <td width="50%" valign="top"><a href="https://novalenti-workbench.onrender.com/#analytics"><img src="workbench/img/analytics.png" alt="Operations Analytics naming the team and channel behind a slowdown"></a><br><b><a href="https://novalenti-workbench.onrender.com/#analytics">Operations Analytics</a></b><br>Requests got slower. Find the team, the channel and the week it began, then download the report. <a href="portfolio/support-operations">SQL and Python</a></td>
 </tr>
 <tr>
-<td valign="top"><a href="https://novalenti-workbench.onrender.com/#airea"><img src="workbench/img/airea.png" alt="AIREA in its Obsidian finish, playing a chord progression"></a><br><b><a href="https://novalenti-workbench.onrender.com/#airea">AIREA</a></b><br>A virtual instrument by NOVALEN†I. Pick a progression, shape it, play over it and export WAV or MIDI. The commercial plug-in is private and in development.</td>
-<td valign="top"><a href="https://novalenti-workbench.onrender.com/#sequencer"><img src="workbench/img/sequencer.png" alt="FM-1 Polyseq step grid"></a><br><b><a href="https://novalenti-workbench.onrender.com/#sequencer">FM-1 Polyseq</a></b><br>Write a beat on sixteen steps with a two-operator FM voice. The companion firmware is written in C. <a href="https://github.com/NOVALENTI/fm1-polyseq">C99 source</a></td>
+<td valign="top"><a href="https://novalenti-workbench.onrender.com/#airea"><img src="workbench/img/airea.png" alt="AIREA in its Obsidian finish, playing a chord progression"></a><br><b><a href="https://novalenti-workbench.onrender.com/#airea">AIREA</a></b><br>A virtual instrument by NOVALEN†I. Pick a progression, shape it, play over it and export WAV or MIDI. The commercial plug-in is private and in development. I’ve been producing music for almost a decade.</td>
+<td valign="top"><a href="https://novalenti-workbench.onrender.com/#sequencer"><img src="workbench/img/sequencer.png" alt="FM-1 Polyseq step grid"></a><br><b><a href="https://novalenti-workbench.onrender.com/#sequencer">FM-1 Polyseq</a></b><br>Eight instruments in one sequencer. Swap the whole machine mid-beat, then export your track. The companion firmware is written in C. <a href="https://github.com/NOVALENTI/fm1-polyseq">C99 source</a></td>
 </tr>
 <tr>
 <td valign="top"><a href="https://novalenti-workbench.onrender.com/#qa"><img src="workbench/img/qa.png" alt="Website Check highlighting a problem on a bakery page"></a><br><b><a href="https://novalenti-workbench.onrender.com/#qa">Website Check</a></b><br>See what is broken on a web page and who it affects, then repair the HTML. <a href="https://github.com/NOVALENTI/qa-interactive-tool">Python and Playwright</a></td>
@@ -45,6 +47,8 @@ I investigate discrepancies in database records, verify corrections and build in
 
 **Customer Service Representative and Software Operations Specialist**, Santander Bank, 2021 to 2022<br>
 I reviewed account and transaction histories, handled confidential financial information and explained resolutions in writing.
+
+Earlier: logistics at UPS, and service at Newport Creamery.
 
 I also keep [writing samples in English and Spanish](portfolio/customer-support) that show how I handle a customer’s problem from first reply to handoff.
 

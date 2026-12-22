@@ -1,10 +1,11 @@
 import { $, $$, esc, store, toast, calm, range, seeded } from './lib/core.js';
-import { apps, art } from './catalog.js';
+import { apps, art, extra } from './catalog.js';
 import { heroField } from './hero.js';
 import site from './site.config.js';
 
 /* Landing page */
 $('#wall').innerHTML = apps.map(a => `<a class="tile t-${a.id}${a.w > 6 ? ' wide' : ''}" href="#${a.id}" data-kind="${a.kind}" style="--bg:${a.bg};--fg:${a.fg};--w:${a.w}"><div class="art" aria-hidden="true">${art[a.id]()}</div><div><h3>${esc(a.name)}</h3><p>${esc(a.line)}</p></div><span class="open">${esc(a.verb)}</span></a>`).join('');
+const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)), { threshold: .15 }); $$('.tile').forEach(t => live.observe(t));
 $('.filters').onclick = e => {
   const f = e.target.dataset?.f; if (!f) return;
   $$('.filters button').forEach(b => b.setAttribute('aria-pressed', b === e.target));
@@ -17,7 +18,7 @@ $('#paths').innerHTML = [
   ['A question about the work', 'Code, design decisions or licensing.', mail('A question about your work', 'Hi Valentino,\n\n')]
 ].map(([t, d, h]) => `<a href="${h}"><b>${t}</b>${d}</a>`).join('');
 $('#addr').textContent = site.email;
-$('#links').innerHTML = [[site.github, 'GitHub'], [site.himalayas, 'Himalayas profile'], [site.resume, 'Download résumé'], [site.booking, 'Book a conversation']].filter(x => x[0]).map(([u, t]) => `<a href="${esc(u)}">${t}</a>`).join('');
+$('#links').innerHTML = [[site.github, 'GitHub'], [site.himalayas, 'Himalayas profile'], ['#resume', 'Interactive résumé'], [site.resume, 'Download résumé (PDF)'], [site.resumeEs, 'Descargar currículum (PDF)'], [site.booking, 'Book a conversation']].filter(x => x[0]).map(([u, t]) => `<a href="${esc(u)}">${t}</a>`).join('');
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(site.email); toast('Address copied'); } catch { getSelection().selectAllChildren($('#addr')); toast('Address selected. Copy it from here.'); } };
 const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
 const hero = heroField($('#records'), $('#tally'), $('#straighten'));
@@ -25,7 +26,7 @@ $('#theme').onclick = () => { const t = isDark() ? 'light' : 'dark'; document.do
 
 /* Command palette */
 const pal = $('#palette'), q = $('#q'); let sel = 0;
-const entries = [...apps.map(a => ({ h: '#' + a.id, t: a.name, d: a.line, k: a.words })), { h: '#about', t: 'Background', d: 'Experience, languages and education', k: 'resume cv job history about' }, { h: '#contact', t: 'Contact', d: 'Roles, projects and questions', k: 'email hire contract freelance' }];
+const entries = [{ h: '#resume', t: 'Interactive résumé', d: 'Match it to a job, switch language, download the PDF', k: 'resume cv curriculum pdf hire job' }, ...apps.map(a => ({ h: '#' + a.id, t: a.name, d: a.line, k: a.words })), { h: '#about', t: 'Background', d: 'Experience, languages and education', k: 'resume cv job history about' }, { h: '#contact', t: 'Contact', d: 'Roles, projects and questions', k: 'email hire contract freelance' }];
 function hits() {
   const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean), m = entries.filter(e => terms.every(t => (e.t + e.d + e.k).toLowerCase().includes(t))); sel = Math.max(0, Math.min(sel, m.length - 1));
   $('#hits').innerHTML = m.map((e, i) => `<a href="${e.h}" class="${i === sel ? 'on' : ''}">${esc(e.t)}<small>${esc(e.d)}</small></a>`).join('') || '<p>Nothing matches. Try “spreadsheet”, “music” or “API”.</p>';
@@ -40,7 +41,8 @@ addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLower
 let leave = null, token = 0, scrollBack = 0;
 const siteEl = $('#site'), stage = $('#stage'), homeTitle = document.title;
 async function route() {
-  const id = location.hash.slice(1), app = apps.find(a => a.id === id), my = ++token;
+  const id = location.hash.slice(1), app = [...apps, ...extra].find(a => a.id === id), my = ++token;
+  $('#toast').classList.remove('show');
   if (leave) { try { leave(); } catch (e) { console.error(e); } leave = null; }
   if (!app) {
     const back = !stage.hidden; stage.hidden = true; stage.replaceChildren(); siteEl.hidden = false; document.title = homeTitle; hero.wake();
@@ -49,7 +51,7 @@ async function route() {
   }
   if (!siteEl.hidden) scrollBack = scrollY;
   siteEl.hidden = true; stage.hidden = false; document.title = `${app.name}, by Valentino Herrera`;
-  stage.innerHTML = `<div class="app app-${id}"><header class="apptop"><a href="#work">Valentino Herrera</a><select aria-label="Switch application">${apps.map(a => `<option value="${a.id}" ${a.id === id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></header><main class="appbody" tabindex="-1"><p>Opening ${esc(app.name)}…</p></main></div>`;
+  stage.innerHTML = `<div class="app app-${id}"><header class="apptop"><a href="#work">Valentino Herrera</a><select aria-label="Switch application">${[...apps, ...extra].map(a => `<option value="${a.id}" ${a.id === id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></header><main class="appbody" tabindex="-1"><p>Opening ${esc(app.name)}…</p></main></div>`;
   $('select', stage).onchange = e => { location.hash = e.target.value; };
   scrollTo({ top: 0, behavior: 'instant' });
   try {
@@ -57,7 +59,7 @@ async function route() {
     if (my !== token) return;
     const main = $('.appbody', stage); main.innerHTML = '';
     const root = document.createElement('div'); main.append(root); leave = mod.default(root) || null;
-    main.insertAdjacentHTML('beforeend', cases.render(id)); main.focus({ preventScroll: true });
+    main.insertAdjacentHTML('beforeend', id === 'resume' ? '' : cases.render(id)); main.focus({ preventScroll: true });
   } catch (e) {
     console.error(e); if (my !== token) return;
     $('.appbody', stage).innerHTML = `<h1>${esc(app.name)} didn’t load</h1><p>Check your connection, then try again.</p><p><button onclick="location.reload()">Try again</button></p>`;

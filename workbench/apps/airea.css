@@ -18,3 +18,4 @@
 .ai-note{font-size:15px;max-width:85ch;margin-top:20px}
 @media(max-width:820px){.ai-lay{grid-template-columns:1fr 1fr;gap:20px 14px}.ai-act button{flex:1 1 40%}}
 @media(max-width:560px){.app-airea .appbody{padding-inline:8px}.app-airea .case,.ai-note{margin-inline:8px}.ai-mac{width:100%;justify-content:space-between}.ai-sky{height:300px}.app-airea .ai-play{width:80px;height:80px}.app-airea .ai-chords button{font-size:15px}.ai-kb{grid-template-columns:minmax(0,1fr)}.ai-oct{flex-direction:row;align-items:center}.ai-keys{height:180px}.app-airea .ai-lay .row{gap:4px}.app-airea .ai-lay .row button{font-size:13px}.ai-fin{width:100%}.ai-fin button{flex:1;padding:0}}
+#orb{position:absolute;width:96px;height:96px;translate:-50% -50%;border-radius:50%;cursor:grab;touch-action:none}#orb:active{cursor:grabbing}

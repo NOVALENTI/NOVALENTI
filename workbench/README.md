@@ -19,6 +19,7 @@ Open `http://localhost:8000`. Opening `index.html` as a file won’t work, becau
 | `hero.js` | The field of records on the landing page |
 | `catalog.js` | Application names, descriptions and cover art |
 | `cases.js` | Technical case studies |
+| `resume-data.js`, `tools/` | Résumé content in English and Spanish, and the script that makes both PDFs |
 | `site.config.js` | Contact links, plus optional résumé and booking links |
 | `apps/` | One script and one stylesheet for each application |
 | `lib/data.js` | CSV, dates, statistics |
@@ -28,7 +29,7 @@ Open `http://localhost:8000`. Opening `index.html` as a file won’t work, becau
 ## Test it
 
 ```bash
-npm test                                            # 13 tests, Node 22, no packages to install
+npm test                                            # 15 tests, Node 22, no packages to install
 python3 tests/parity.py path/to/aetheris-public     # JavaScript port against the Python service
 ```
 

@@ -13,3 +13,4 @@
 .oa-back{margin-bottom:10px}.oa-target{display:flex;align-items:center;gap:8px;white-space:nowrap}.oa-target output{min-width:3.2em;font:700 22px/1 Cond,sans-serif}.oa-target input{width:150px!important}#board{margin-top:14px}
 .oa-data{margin-top:40px;border-block:3px solid #111;padding:6px 0}.oa-data summary{font:700 24px/44px Cond,sans-serif;cursor:pointer}.oa-drop{padding:8px 0 18px}.oa-drop.over{background:#fff3c9}.oa-drop p{max-width:70ch;margin-bottom:14px}
 @media(max-width:860px){.oa-top,.oa-two{grid-template-columns:minmax(0,1fr)}.oa-say{min-height:0}}
+#race{margin-top:16px}#lanes{display:block;width:100%;border-block:3px solid #111}

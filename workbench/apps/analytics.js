@@ -45,8 +45,8 @@ export default function mount(root) {
 
   root.innerHTML = `<div class="oa-top"><div class="oa-find"><h1>Operations Analytics</h1><p class="oa-say" id="say" aria-live="polite"></p></div><dl class="oa-kpi" id="kpi"></dl></div>
   <div id="walk"></div>
-  <section aria-label="Weekly trend"><div class="spread"><h2>Median hours to resolve, by week opened</h2><div class="row"><label for="fw">From</label><select id="fw"></select><label for="tw">to</label><select id="tw"></select><button id="proj" aria-pressed="false">Project volume</button></div></div>
-  <div class="oa-chart"><svg id="chart" role="img"></svg></div><p class="oa-note" id="note"></p></section>
+  <section aria-label="Weekly trend"><div class="spread"><h2>Median hours to resolve, by week opened</h2><div class="row"><label for="fw">From</label><select id="fw"></select><label for="tw">to</label><select id="tw"></select><button id="proj" aria-pressed="false">Project volume</button><button id="replay" class="go" aria-pressed="false">Watch it happen</button></div></div>
+  <div class="oa-chart"><svg id="chart" role="img"></svg></div><p class="oa-note" id="note"></p><div id="race" hidden><canvas id="lanes" role="img" aria-label="Requests moving through each team week by week"></canvas><p class="oa-note">Every dot is one request, and it crosses at the speed it was resolved. Red dots missed the target. Watch a lane fill up when the work slows down.</p></div></section>
   <div class="oa-two"><section aria-label="What changed"><h2>What moved the average</h2><p class="oa-note" id="why"></p><div id="drivers"></div></section>
   <section aria-label="Compare"><div class="spread"><h2>Who meets the target</h2><label class="oa-target">Resolve within <output id="tv"></output><input id="target" type="range" aria-label="Resolve within, in hours" min="2" max="96"></label></div><div id="board"></div></section></div>
   <section aria-label="Requests"><div class="spread"><h2 id="lh"></h2><div class="row"><button id="csv">Export these rows</button><button id="report" class="go">Download report</button></div></div><div class="scroll" tabindex="0" aria-label="Slowest requests"><table id="list"></table></div></section>
@@ -108,6 +108,17 @@ export default function mount(root) {
     q('#note').textContent = P ? `Bars show weekly volume. The dashed boxes are where the next four weeks would land 80% of the time if the straight-line trend held. A recent jump makes that range wide, so treat it as a planning range.` : (odd.length ? `Red rings mark ${odd.length === 1 ? 'a week' : 'weeks'} far outside the usual range of the weeks before: ${odd.map(k => wl(k.w)).join(', ')}. ` : 'No week stands far outside its usual range. ') + 'Drag across the chart to choose the weeks you want to examine. Bars show volume.';
   }
   /* Drag to select weeks. Horizontal drags select, vertical drags still scroll the page on touch screens. */
+  /* Replay: every request crosses its team's lane at a pace set by its own resolution time. */
+  let race = 0; const halt = () => { cancelAnimationFrame(race); race = 0; q('#replay').textContent = 'Watch it happen'; q('#replay').setAttribute('aria-pressed', false); };
+  function replay() {
+    if (race) return halt(); const R = rows.filter(pick).sort((x, y) => x.t - y.t); if (!R.length) return; q('#race').hidden = false; const cv = q('#lanes'), key = S.team && rows.some(r => r.channel) ? 'channel' : 'team', names = [...new Set(R.map(r => r[key]))].sort().slice(0, 8), t0 = R[0].t, span = Math.max(DAY, R.at(-1).t - t0), secs = 20, rnd = seeded(5); q('#replay').textContent = 'Stop'; q('#replay').setAttribute('aria-pressed', true); cv.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const dots = R.map(r => ({ r, at: (r.t - t0) / span * secs + rnd() * .5, life: r.open ? 1e9 : .5 + Math.min(6, r.h / 24 * .95), y: rnd(), k: names.indexOf(r[key]) })).filter(d => d.k >= 0), start = performance.now(), W = cv.clientWidth, H = names.length * 58 + 34, dpr = Math.min(2, devicePixelRatio || 1); cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d');
+    const f = now => { const T = (now - start) / 1000, wk = Math.min(weekCount(rows) - 1, Math.floor((t0 + Math.min(1, T / secs) * span - first) / (7 * DAY))), n = names.map(() => 0); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.font = '600 14px Text,sans-serif'; names.forEach((x, i) => { g.fillStyle = i % 2 ? '#fff' : '#f4f1e6'; g.fillRect(0, 30 + i * 58, W, 58); });
+      for (const d of dots) { const u = (T - d.at) / d.life; if (u < 0 || u > 1) continue; n[d.k]++; const late = d.r.h > S.target || d.r.open; g.fillStyle = late ? '#d6001c' : '#111'; g.beginPath(); g.arc(104 + u * (W - 118), 41 + d.k * 58 + d.y * 36, late ? 5 : 4, 0, 7); g.fill(); }
+      names.forEach((x, i) => { g.fillStyle = '#111'; g.fillText(x || 'None', 8, 55 + i * 58); g.font = '700 20px Cond,sans-serif'; g.fillText(n[i], 8, 77 + i * 58); g.font = '600 14px Text,sans-serif'; }); g.fillStyle = '#111'; g.fillText('Week of ' + nice(first + wk * 7 * DAY), 104, 20); g.fillStyle = '#ffc629'; g.fillRect(250, 10, (W - 264) * Math.min(1, T / secs), 10); if (T < secs + 7 && cv.isConnected) race = requestAnimationFrame(f); else halt(); };
+    race = requestAnimationFrame(f);
+  }
+  q('#replay').onclick = replay;
   const el = q('#chart'); let a0 = null; const wk = e => { const g = el._geo, b = el.getBoundingClientRect(); return Math.max(0, Math.min(weekCount(rows) - 1, Math.floor((e.clientX - b.left - g.L) / g.sw))); };
   el.onpointerdown = e => { a0 = wk(e); el.setPointerCapture(e.pointerId); };
   el.onpointermove = e => { if (a0 === null) return; const b = wk(e), f = Math.min(a0, b), t = Math.max(a0, b); if (f !== S.from || t !== S.to) { S.from = f; S.to = t; brushed = true; draw(); } };
@@ -136,5 +147,5 @@ export default function mount(root) {
     { title: 'Write it up.', text: 'The report is built from exactly what you have selected.', action: 'Download report', run: report, done: () => reported }
   ], { title: 'Case closed.', text: 'You went from a vague complaint to a team, a channel, a start date and a written report.', action: 'Start over', run() { reset(); brushed = reported = false; walk.reset(); draw(); } });
   draw(); let seenW = q('.oa-chart').clientWidth; const ro = new ResizeObserver(() => { const w = q('.oa-chart').clientWidth; if (w !== seenW) { seenW = w; draw(); } }); ro.observe(q('.oa-chart'));
-  return () => { ac.abort(); ro.disconnect(); };
+  return () => { halt(); ac.abort(); ro.disconnect(); };
 }

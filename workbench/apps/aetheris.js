@@ -49,9 +49,9 @@ const STAGES = ['Shape', 'Token', 'Address', 'Read', 'Extract'], MEAN = { 200: '
 export default function mount(root) {
   let hosts = new Set(['docs.example.com', 'help.example.org', 'big.example.net']), hist = [], last = null, own = null, term = null, turn = 0, alive = true;
   root.innerHTML = `<div class="ae-head"><h1>Aetheris</h1><p>An extraction API that trusts nobody by default. It checks who is asking and where they want to go, then returns only lines that exist in the source.</p></div><div id="walk"></div>
-  <div class="ae-pre row" role="group" aria-label="Example requests">${Object.entries(PRE).map(([k, [n]]) => `<button data-pre="${k}">${n}</button>`).join('')}</div>
+  <div class="ae-pre row" role="group" aria-label="Example requests">${Object.entries(PRE).map(([k, [n]]) => `<button data-pre="${k}">${n}</button>`).join('')}<button data-rush class="go">Launch 24 attacks</button></div>
   <form class="ae-req" id="req"><span class="ae-verb">POST /extract</span><label>Address to read<input id="url" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off"></label><label>Topic<input id="topic" autocomplete="off"></label><label>Access token<input id="tok" autocapitalize="off" spellcheck="false" autocomplete="off"></label><button class="go">Send request</button></form>
-  <ol class="ae-line" id="line" aria-label="Request stages"></ol><p class="ae-why" id="why" aria-live="polite"></p>
+  <div class="ae-track"><ol class="ae-line" id="line" aria-label="Request stages"></ol><div id="fly" aria-hidden="true"></div></div><p class="ae-why" id="why" aria-live="polite"></p>
   <div class="ae-two"><section aria-label="Source"><div class="spread"><h2>Source page</h2><button id="edit" aria-pressed="false">Use my own text</button></div><div class="ae-paper" id="paper" tabindex="0"></div></section>
   <section aria-label="Response"><div class="spread"><h2>Response <span id="code"></span></h2><div class="row"><button id="curl">Copy as cURL</button><button id="json">Download JSON</button></div></div><div class="ae-json" id="body" tabindex="0"></div></section></div>
   <div class="ae-two ae-low"><section><h2>History</h2><div id="hist"></div></section><section><h2>Allowlist</h2><p>Exact host names only. Remove one and send the request again.</p><div class="row" id="hosts"></div><form class="row" id="addh"><input id="nh" aria-label="Host to allow" placeholder="reports.example.com" autocapitalize="off" spellcheck="false"><button>Allow host</button></form></section></div>
@@ -72,14 +72,26 @@ export default function mount(root) {
     q('#hist').innerHTML = hist.length ? hist.map((h, i) => `<button data-h="${i}"><b class="${h.status === 200 ? 'ok' : 'no'}">${h.status}</b><span>${esc(h.req.url)}</span><small>${h.ms < .1 ? 'under 0.1' : h.ms.toFixed(1)} ms</small></button>`).join('') : '<p>Requests you send appear here with their real processing time.</p>';
     q('#hosts').innerHTML = [...hosts].map(h => `<button data-rm="${esc(h)}" aria-label="Remove ${esc(h)}">${esc(h)} ×</button>`).join('') || '<p><b>Empty, so every address is refused.</b></p>';
   }
+  const calmly = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* A packet travels to the stage where the request really ended. Refused ones bounce off. */
+  function packet(stages, ok, delay = 0, small) {
+    if (calmly) return; const p = document.createElement('i'); if (small) p.className = 'sm'; q('#fly').append(p); const w = q('#line').clientWidth, x = i => w * (i + .5) / 5, end = x(stages - 1), K = small ? 95 : 230, D = K * (stages + 2), frames = [{ transform: 'translate(-20px,0)' }];
+    for (let i = 0; i < stages; i++) frames.push({ transform: `translate(${x(i) - (i === stages - 1 && !ok ? 30 : 0)}px,0)`, offset: (i + 1) / (stages + 2) }); const s = small ? Math.random() : .5; if (ok) frames.push({ transform: `translate(${w + 10}px,0)`, opacity: 0 }); else frames.push({ transform: `translate(${end - 80 - s * 90}px,${-34 - s * 40}px) rotate(-160deg)`, offset: (stages + .9) / (stages + 2), easing: 'ease-in' }, { transform: `translate(${end - 130 - s * 150}px,190px) rotate(-420deg)`, opacity: 0 });
+    p.animate(frames, { duration: D, delay, fill: 'both' }).onfinish = () => p.remove(); if (!ok) setTimeout(() => $$('#line li', root)[stages - 1]?.querySelector('span')?.animate([{ scale: 1.45 }, { scale: 1 }], 200), delay + D * stages / (stages + 2));
+  }
+  async function rush() {
+    turn++; const A = ['https://docs.example.com.evil.test/', 'https://docs.example.com@evil.test/', 'https://127.0.0.1/admin', 'https://[::1]/admin', 'http://docs.example.com/imports', 'https://docs.example.com:8443/', 'https://user:pass@docs.example.com/', 'https://evil.test/docs.example.com', 'https://169.254.169.254/latest', 'ftp://docs.example.com/file', 'https://xdocs.example.com/', 'https://docs.example.com/#x'], N = 24, stop = {}; let through = 0; line(null, 0);
+    for (let i = 0; i < N; i++) { const r = await handle({ url: A[i % A.length], topic: 'x', token: i % 3 === 0 ? 'guess-' + i : TOKEN }, { token: TOKEN, hosts }, read); if (r.status === 200) through++; else stop[r.trace.at(-1).stage] = (stop[r.trace.at(-1).stage] || 0) + 1; packet(r.trace.length, r.status === 200, i * 85, true); }
+    q('#why').textContent = `${N} attacks sent, ${N - through} refused. ${Object.entries(stop).map(([k, v]) => `${v} at ${k.toLowerCase()}`).join(', ')}.${through ? ' The rest used a host you added to the allowlist.' : ''}`;
+  }
   async function send(req = { url: q('#url').value.trim(), topic: q('#topic').value.trim(), token: q('#tok').value }) {
     const my = ++turn; term = null; const r = await handle(req, { token: TOKEN, hosts }, read); r.req = req; last = r; hist.unshift(r); hist = hist.slice(0, 20);
-    const slow = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 130; for (let i = 1; i <= r.trace.length && slow; i++) { line(r.trace, i); await new Promise(ok => setTimeout(ok, slow)); if (!alive || my !== turn) return; }
+    const slow = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 230; packet(r.trace.length, r.status === 200); for (let i = 1; i <= r.trace.length && slow; i++) { line(r.trace, i); await new Promise(ok => setTimeout(ok, slow)); if (!alive || my !== turn) return; }
     line(r.trace); const x = r.trace.at(-1); q('#why').textContent = x.ok ? `${x.note} Every line below can be traced to the page.` : `Stopped at ${x.stage.toLowerCase()}. ${x.note}`; paper(); jsonView(); rest(); walk.check();
   }
   q('#req').onsubmit = e => { e.preventDefault(); send(); }; q('#url').oninput = () => { if (!own) { last = null; paper(); jsonView(); q('#code').textContent = ''; } };
   root.onclick = e => {
-    const d = e.target.closest('button')?.dataset; if (!d) return; if (d.pre) { fill(PRE[d.pre][1]); send(); } if (d.rm) { hosts.delete(d.rm); rest(); }
+    const d = e.target.closest('button')?.dataset; if (!d) return; if ('rush' in d) rush(); if (d.pre) { fill(PRE[d.pre][1]); send(); } if (d.rm) { hosts.delete(d.rm); rest(); }
     if (d.l) { term = d.l; paper(); $('.hot', root)?.scrollIntoView({ block: 'nearest' }); walk.check(); } if (d.h) { fill(hist[d.h].req); send(); }
   };
   q('#addh').onsubmit = e => { e.preventDefault(); const h = q('#nh').value.trim().toLowerCase().replace(/\.$/, ''); if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h)) return toast('Enter a host name such as reports.example.com'); hosts.add(h); q('#nh').value = ''; rest(); };

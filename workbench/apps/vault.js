@@ -4,9 +4,15 @@ export const digest = async buf => hex(await crypto.subtle.digest('SHA-256', buf
 export const compare = (a, b) => { const o = Object.keys(a), n = Object.keys(b), has = (x, k) => Object.hasOwn(x, k); return { added: n.filter(k => !has(a, k)).sort(), missing: o.filter(k => !has(b, k)).sort(), changed: o.filter(k => has(b, k) && (a[k].sha256 !== b[k].sha256 || a[k].bytes !== b[k].bytes)).sort() }; };
 export function bits(a, b) { let n = 0; const m = []; for (let i = 0; i < 64; i++) { const x = parseInt(a[i], 16) ^ parseInt(b[i], 16); for (let k = 3; k >= 0; k--) { const v = x >> k & 1; m.push(v); n += v; } } return { n, m }; }
 /* Draws the 32 bytes of a hash as four rings of eight radii. Same bytes, same drawing. */
-export function glyph(h, cls = '') {
-  const by = range(32, i => parseInt(h.slice(i * 2, i * 2 + 2), 16)), rings = range(4, k => { const p = range(8, i => { const r = 9 + k * 10 + by[k * 8 + i] / 255 * 11, a = i * Math.PI / 4 + k * .39; return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r]; }), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2].map(v => v.toFixed(1)).join(' '); return `<path d="M${mid(p[7], p[0])}${p.map((q, i) => `Q${q.map(v => v.toFixed(1)).join(' ')} ${mid(q, p[(i + 1) % 8])}`).join('')}Z"/>`; });
-  return `<svg class="glyph ${cls}" viewBox="0 0 100 100" aria-hidden="true">${rings.join('')}</svg>`;
+const bytes = h => range(32, i => parseInt(h.slice(i * 2, i * 2 + 2), 16));
+function glyphPaths(by) {
+  const rings = range(4, k => { const p = range(8, i => { const r = 9 + k * 10 + by[k * 8 + i] / 255 * 11, a = i * Math.PI / 4 + k * .39; return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r]; }), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2].map(v => v.toFixed(1)).join(' '); return `M${mid(p[7], p[0])}${p.map((q, i) => `Q${q.map(v => v.toFixed(1)).join(' ')} ${mid(q, p[(i + 1) % 8])}`).join('')}Z`; });
+  return rings;
+}
+export const glyph = (h, cls = '') => `<svg class="glyph ${cls}" viewBox="0 0 100 100" aria-hidden="true">${glyphPaths(bytes(h)).map(d => `<path d="${d}"/>`).join('')}</svg>`;
+/* Eases one drawing into another by moving all 32 radii to their new bytes. */
+function morph(svgs, from, to) {
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const a = bytes(from), b = bytes(to), t0 = performance.now(), f = n => { const u = Math.min(1, (n - t0) / 650), e = 1 - (1 - u) ** 4, d = glyphPaths(a.map((x, i) => x + (b[i] - x) * e + Math.sin(u * 3.14) * Math.sin(u * 26 + i) * 26)); svgs.forEach(s => s?.querySelectorAll('path').forEach((p, i) => p.setAttribute('d', d[i]))); if (u < 1 && svgs[0]?.isConnected) requestAnimationFrame(f); }; f(t0);
 }
 const DOCS = { 'invoice-0412.txt': 'Invoice 0412\nPay Harbor Print Co. $1,250.00\nDue May 1, 2026\n', 'invoice-0412 (copy).txt': 'Invoice 0412\nPay Harbor Print Co. $1,250.00\nDue May 1, 2026\n', 'contract.txt': 'Term: twelve months from signature.\nEither party may leave with 30 days notice.\n', 'members.csv': 'id,name\n1,Ana\n2,Marcus\n3,Priya\n', 'readme.txt': 'Quarterly archive. Do not edit after sign-off.\n' };
 const LIMIT = 200e6;
@@ -29,17 +35,17 @@ export default function mount(root) {
       const cmp = base && !demo; files = out; if (!cmp) base = was = null; demo = false; sel = null; q('#walk').hidden = true; q('#demo').hidden = false; busy = false; draw();
     } catch (e) { busy = false; q('#err').textContent = e.message; draw(); }
   }
-  function draw() {
+  let last = {}; function draw() {
     const names = Object.keys(files), diff = base ? compare(base, files) : null, dup = dupOf(), twin = new Map(dup.flatMap(a => a.map(k => [k, a.filter(x => x !== k)])));
     q('#state').textContent = `${plural(names.length, 'file')}. ${dup.length ? `${plural(dup.length, 'set')} of identical contents. ` : ''}${!base ? 'No originals recorded yet.' : diff.changed.length + diff.added.length + diff.missing.length ? `Compared with the originals: ${diff.changed.length} changed, ${diff.added.length} added, ${diff.missing.length} missing.` : 'Everything matches the originals.'}`;
     const st = k => !base ? twin.has(k) ? ['twin', `Same contents as ${twin.get(k)[0]}`] : ['', ''] : diff.changed.includes(k) ? ['changed', 'Changed'] : diff.added.includes(k) ? ['added', 'Added'] : ['same', 'Matches the original'];
     q('#grid').innerHTML = names.map(k => { const [c, t] = st(k); return `<button class="av-file ${c}" data-f="${esc(k)}" aria-pressed="${sel === k}">${glyph(files[k].sha256)}<b>${esc(k)}</b><small>${files[k].bytes.toLocaleString('en-US')} bytes${t ? '. ' + esc(t) : ''}</small></button>`; }).join('') + (diff?.missing || []).map(k => `<div class="av-file missing"><div class="av-gap"></div><b>${esc(k)}</b><small>Missing</small></div>`).join('');
-    detail(); walk?.check();
+    detail(); walk?.check(); for (const k of names) if (last[k] && last[k] !== files[k].sha256) morph([$(`[data-f="${CSS.escape(k)}"] svg`, root), sel === k ? $('.av-pair figure:last-child svg', root) : null], last[k], files[k].sha256); last = Object.fromEntries(names.map(k => [k, files[k].sha256]));
   }
   function detail() {
     const f = sel && files[sel]; if (!f) return void (q('#detail').innerHTML = '<p>Select a file to see its fingerprint' + (demo ? ' and edit its contents.' : '.') + '</p>'); const o = base && Object.hasOwn(base, sel) ? base[sel] : null, d = o && o.sha256 !== f.sha256 ? bits(o.sha256, f.sha256) : null;
     q('#detail').innerHTML = `<div class="av-pair">${d ? `<figure>${glyph(o.sha256)}<figcaption>Original</figcaption></figure>` : ''}<figure>${glyph(f.sha256, d ? 'hot' : '')}<figcaption>${d ? 'Now' : esc(sel)}</figcaption></figure></div>
-    <div><h2>${esc(sel)}</h2>${demo ? `<label for="tx">Contents. Change anything.</label><textarea id="tx" rows="4" spellcheck="false">${esc(text[sel])}</textarea>` : ''}<p class="av-hash"><b>SHA-256</b> ${f.sha256}</p>${d ? `<p><b>${d.n} of 256 bits flipped.</b> A good fingerprint changes about half of them, however small the edit.</p><svg class="av-bits" viewBox="0 0 640 40" aria-hidden="true">${d.m.map((v, i) => `<rect x="${i % 64 * 10}" y="${(i >> 6) * 10}" width="8" height="8" fill="${v ? '#ff9a4d' : '#5a3b2d'}"/>`).join('')}</svg>` : ''}</div>`;
+    <div><h2>${esc(sel)}</h2>${demo ? `<label for="tx">Contents. Change anything.</label><textarea id="tx" rows="4" spellcheck="false">${esc(text[sel])}</textarea>` : ''}<p class="av-hash"><b>SHA-256</b> ${f.sha256}</p>${d ? `<p><b>${d.n} of 256 bits flipped.</b> A good fingerprint changes about half of them, however small the edit.</p><svg class="av-bits" viewBox="0 0 640 40" aria-hidden="true">${d.m.map((v, i) => `<rect x="${i % 64 * 10}" y="${(i >> 6) * 10}" width="8" height="8" style="animation-delay:${(i % 64) * 6 + (i >> 6) * 40}ms" fill="${v ? '#ff9a4d' : '#5a3b2d'}"/>`).join('')}</svg>` : ''}</div>`;
     const tx = $('#tx', root); if (tx) tx.oninput = async () => { const k = sel; text[k] = tx.value; const b = new TextEncoder().encode(tx.value), s = await digest(b); if (!alive || sel !== k || tx.value !== text[k]) return; files[k] = { bytes: b.length, sha256: s }; const pos = tx.selectionStart; draw(); const n = $('#tx', root); n.focus(); n.setSelectionRange(pos, pos); };
   }
   const manifest = () => save('astrovault-manifest.json', JSON.stringify({ version: 1, files }, null, 2), 'application/json');
