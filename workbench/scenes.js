@@ -47,7 +47,12 @@ float sa=floor(a*46.),ss=h1(sa);float st=fract(ss*7.+z*.35);k+=ic*step(.88,ss)*s
 k*=1.12-.45*r;o=vec4(fin(k,u,.035),1);}`;
 export const SCENES = { silk, water, blinds, shaft };
 
-/* Compiles a scene when it is first needed. Returns null when the browser has no WebGL 2, and the player shows plain color. */
+/* For browsers without WebGL 2: a still from the same scene that breathes with the lows and brightens on the kick. */
+export function stills(cv, src) {
+  const g = cv.getContext('2d'), img = {}; if (!g) return null;
+  return function paint(id, s) { const m = img[id] ??= Object.assign(new Image(), { src: src(id) }); if (!m.complete || !m.naturalWidth) return true; const z = Math.max(cv.width / m.width, cv.height / m.height) * (1.08 + .07 * s.L + .025 * s.K), w = m.width * z, h = m.height * z; g.globalAlpha = 1; g.drawImage(m, (cv.width - w) * (.5 + (s.px - .5) * .3), (cv.height - h) / 2, w, h); g.globalAlpha = Math.max(0, .34 - .3 * s.K - .2 * s.M); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); return true; };
+}
+/* Compiles a scene when it is first needed. Returns null when the browser has no WebGL 2, and stills() takes over. */
 export function painter(cv) {
   const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false }); if (!gl) return null;
   const made = {}, sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };

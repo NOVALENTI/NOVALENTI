@@ -80,7 +80,7 @@ export function music(root) {
   for (const ev of ['play', 'pause', 'timeupdate', 'seeked', 'playing']) au.addEventListener(ev, () => { draw(); if (ev !== 'timeupdate') kick(); }); au.addEventListener('ended', () => go(cur + 1));
   new ResizeObserver(() => requestAnimationFrame(() => { size(); if (!raf) wave(au.src ? au.currentTime : 0, false); kick(); })).observe(box); document.addEventListener('visibilitychange', kick); addEventListener('lang', draw);
   /* The graphics code is fetched only when someone scrolls near the section. */
-  const wake = async () => { if (lib) return; lib = import('./scenes.js'); try { paint = (await lib).painter(cv); } catch { paint = null; } cv.hidden = !paint; if (paint && still.matches) { S.set(rest); st.L = avg(0, 5); st.M = avg(5, 11); st.H = avg(11, 16); st.T = T; paint(TRACKS[cur].scene, st); } size(); kick(); };
+  const wake = async () => { if (lib) return; lib = import('./scenes.js'); try { const m = await lib; paint = m.painter(cv) || m.stills(cv, id => `music/${TRACKS.find(k => k.scene === id).id}.jpg`); } catch { paint = null; } cv.hidden = !paint; if (paint && still.matches) { S.set(rest); st.L = avg(0, 5); st.M = avg(5, 11); st.H = avg(11, 16); st.T = T; paint(TRACKS[cur].scene, st); } size(); kick(); };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); paint = null; }); cv.addEventListener('webglcontextrestored', () => { lib = null; wake(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { wake(); kick(); } }, { rootMargin: '120px' }).observe(box);
   choose(0);
