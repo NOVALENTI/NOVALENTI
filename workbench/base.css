@@ -114,3 +114,9 @@ footer{border-top:1px solid var(--edge);padding-block:28px 48px;color:var(--soft
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:380px){.name svg{display:none}.name{font-size:16px}.apptop>a{overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:520px){.apptop{gap:4px;padding-inline:12px}.apptop>a{font-size:14px;flex:0 1 auto}.apptop select{max-width:43vw;padding:0 8px;font-size:14px}.apptop .quiet{padding:0 8px;font-size:14px}}
+
+/* Listening section: one color field per track, with its real waveform. */
+.music>p{max-width:60ch;margin:12px 0 26px}.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.trk{background:var(--bg);color:var(--fg);padding:clamp(18px,2.4vw,36px);border-radius:6px}.trk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.trk h3{font:500 clamp(30px,3.6vw,56px)/1 var(--display);letter-spacing:-.035em;text-wrap:balance}.trk>p{font-size:16px;margin-top:6px}
+#site .trk-play{flex:none;width:64px;height:64px;padding:0;border-radius:50%;background:var(--fg);color:var(--bg);border:0;box-shadow:none;display:grid;place-items:center}.trk-play svg{width:28px;height:28px;fill:currentColor}
+.trk-wave{position:relative;height:clamp(90px,10vw,150px);margin-top:clamp(26px,4vw,64px)}.trk-wave svg{width:100%;height:100%;display:block}.trk-wave path{stroke:var(--fg);stroke-width:2.4;fill:none}.trk-wave .all{opacity:.38}.trk-wave input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.trk-wave:focus-within{outline:3px solid var(--fg);outline-offset:4px;border-radius:2px}.trk-wave:has(input:not(:focus-visible)){outline:0}.trk>.trk-time{display:flex;justify-content:space-between;font-size:15px;font-variant-numeric:tabular-nums;margin-top:10px}
+@media(max-width:760px){.tracks{grid-template-columns:minmax(0,1fr)}}

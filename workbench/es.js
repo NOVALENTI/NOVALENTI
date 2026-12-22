@@ -55,6 +55,15 @@ Runtime dependencies ¦ Dependencias en ejecución
 Browser engines tested on every change ¦ Motores de navegador probados en cada cambio
 Requests sent with your data ¦ Solicitudes enviadas con tus datos
 Plain JavaScript modules, no build step. Each application loads when you open it and cleans up when you leave. The CSV and Excel readers, MIDI writer, audio scheduler and streaming SHA-256 were written for this site and are covered by tests. ¦ Módulos de JavaScript sin paso de compilación. Cada aplicación se carga al abrirla y libera sus recursos al salir. Los lectores de CSV y Excel, el generador de MIDI, el programador de audio y el SHA-256 por bloques se escribieron para este sitio y tienen pruebas.
+Music ¦ Música
+Music I write and produce ¦ Música que compongo y produzco
+Ambient and house, made under the name NOVALENTI. Tap a waveform to jump to any part. ¦ Ambient y house, con el nombre NOVALENTI. Toca una onda para ir a cualquier parte.
+Ambient ¦ Ambient
+House ¦ House
+Pause ¦ Pausar
+Position in ¦ Posición en
+This track couldn’t play. Check your connection and try again. ¦ No se pudo reproducir. Revisa tu conexión e inténtalo de nuevo.
+Ambient and house by NOVALENTI ¦ Ambient y house de NOVALENTI
 Terms and privacy ¦ Términos y privacidad
 Read the source ¦ Ver el código
 See the test runs ¦ Ver las pruebas

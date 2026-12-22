@@ -33,6 +33,10 @@ I work across technology, data, automation and operations. Research, banking and
 </tr>
 </table>
 
+## Music
+
+I’ve produced music for almost a decade. [Listen to four pieces](https://novalenti-workbench.onrender.com/#music): *What’s My Purpose*, *Forgiveness*, *El Padrino* and *Descend*.
+
 ## Where to find each skill
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="workbench/img/skills-dark.svg"><img src="workbench/img/skills-light.svg" alt="A map from six skills to the applications that show them" width="100%"></picture>
@@ -70,4 +74,6 @@ There is no framework and no build step. Each application has its own stylesheet
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="workbench/img/activity-dark.svg"><img src="workbench/img/activity-light.svg" alt="Commits per day in each public repository from March to December 22, 2026" width="100%"></picture>
 
-[valentinoherreraofficial@gmail.com](mailto:valentinoherreraofficial@gmail.com) &nbsp; [Himalayas](https://himalayas.app/@valentinoherrera1)
+[valentinoherreraofficial@gmail.com](mailto:valentinoherreraofficial@gmail.com) &nbsp; [Himalayas](https://himalayas.app/@valentinoherrera1) &nbsp; [Terms and privacy](https://novalenti-workbench.onrender.com/terms.html) &nbsp; [Security](SECURITY.md)
+
+© 2026 Valentino Herrera. All rights reserved, except third-party material credited in the terms.
