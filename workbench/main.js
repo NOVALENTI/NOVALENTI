@@ -29,7 +29,7 @@ $('#theme').onclick = () => { const t = isDark() ? 'light' : 'dark'; document.do
 
 /* Command palette */
 const pal = $('#palette'), q = $('#q'); let sel = 0;
-const entries = [{ h: '#resume', t: 'Interactive résumé', d: 'Check a job posting, switch language, download the PDF', k: 'resume cv curriculum pdf hire job' }, ...apps.map(a => ({ h: '#' + a.id, t: a.name, d: a.line, k: a.words })), { h: '#music', t: 'Music', d: 'Ambient and house by NOVALENTI', k: 'songs tracks listen producer ambient house beats audio' }, { h: '#about', t: 'Background', d: 'Experience, languages and education', k: 'resume cv job history about' }, { h: '#contact', t: 'Contact', d: 'Roles, projects and questions', k: 'email hire contract freelance' }];
+const entries = [{ h: '#resume', t: 'Interactive résumé', d: 'Check a job posting, switch language, download the PDF', k: 'resume cv curriculum pdf hire job' }, ...apps.map(a => ({ h: '#' + a.id, t: a.name, d: a.line, k: a.words })), { h: '#listen', t: 'Music', d: 'Ambient and house by NOVALENTI', k: 'songs tracks listen producer ambient house beats audio' }, { h: '#about', t: 'Background', d: 'Experience, languages and education', k: 'resume cv job history about' }, { h: '#contact', t: 'Contact', d: 'Roles, projects and questions', k: 'email hire contract freelance' }];
 function hits() {
   const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean), m = entries.filter(e => terms.every(t => (e.t + e.d + e.k).toLowerCase().includes(t))); sel = Math.max(0, Math.min(sel, m.length - 1));
   $('#hits').innerHTML = m.map((e, i) => `<a href="${e.h}" class="${i === sel ? 'on' : ''}">${esc(e.t)}<small>${esc(e.d)}</small></a>`).join('') || '<p>Nothing matches. Try “spreadsheet”, “music” or “API”.</p>';
@@ -74,5 +74,5 @@ const css = id => new Promise((ok, no) => { if ($(`link[data-app=${id}]`)) retur
 addEventListener('hashchange', () => { const id = location.hash.slice(1), tile = $(`.tile[href="#${CSS.escape(id)}"]`), back = $('.app', stage)?.className.match(/app-(\w+)/)?.[1], was = back && $(`.tile[href="#${back}"]`); if (tile && !siteEl.hidden) tile.style.viewTransitionName = 'surface'; const v = flip(async () => { if (tile) tile.style.viewTransitionName = ''; await route(); if (was && !siteEl.hidden) { was.style.viewTransitionName = 'surface'; } }); v?.ready?.catch(() => {}); const done = () => { if (was) was.style.viewTransitionName = ''; }; v?.finished ? v.finished.then(done, done) : done(); });
 const toggle = b => { b.textContent = lang() === 'es' ? 'English' : 'Español'; b.lang = lang() === 'es' ? 'en' : 'es'; };
 document.addEventListener('click', async e => { const b = e.target.closest('[data-lang]'); if (!b) return; await setLang(lang() === 'es' ? 'en' : 'es'); $$('[data-lang]').forEach(toggle); if (!stage.hidden) route(); });
-const player = music($('#tracks')); addEventListener('hashchange', () => { if (!stage.hidden) player.stop(); });
+const player = music($('#tracks')); addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && !document.getElementById(id)) player.stop(); });
 await startI18n(); $$('[data-lang]').forEach(toggle); route();

@@ -35,7 +35,9 @@ I work across technology, data, automation and operations. Research, banking and
 
 ## Music
 
-I’ve produced music for almost a decade. [Listen to four pieces](https://novalenti-workbench.onrender.com/#music): *What’s My Purpose*, *Forgiveness*, *El Padrino* and *Descend*.
+<a href="https://novalenti-workbench.onrender.com/#listen"><img src="workbench/img/music.jpg" alt="El Padrino playing: light through blinds that opens with each frequency, above a three-color waveform" width="100%"></a>
+
+I’ve produced music for almost a decade. [Listen to four pieces](https://novalenti-workbench.onrender.com/#listen): *What’s My Purpose*, *Forgiveness*, *El Padrino* and *Descend*.
 
 ## Where to find each skill
 

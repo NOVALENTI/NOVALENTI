@@ -23,6 +23,8 @@ Open `http://localhost:8000`. Opening `index.html` as a file won’t work, becau
 | `es.js`, `lib/i18n.js` | Spanish phrases and patterns, and the code that applies them |
 | `site.config.js` | Contact links, plus optional résumé and booking links |
 | `apps/` | One script and one stylesheet for each application |
+| `music.js`, `scenes.js`, `music/` | The listening section: player, four GPU scenes, the tracks and their measurements |
+| `terms.html` | Terms, privacy and credits |
 | `lib/data.js`, `lib/xlsx.js` | CSV, Excel, dates, statistics |
 | `lib/sha256.js` | SHA-256 for large files, run in a worker |
 | `lib/audio.js` | Scheduler, WAV and MIDI writers |
