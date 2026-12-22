@@ -4,6 +4,12 @@
 
 I focus on building practical systems that turn information into decisions: data quality, operational reporting, API workflows, browser automation, and interactive software. My professional background spans research and data management, banking customer service, and logistics.
 
+## AIREA by NOVALEN†I
+
+**Virtual instrument · In development · Proprietary**
+
+I’m developing AIREA, a commercial music production plugin that helps producers turn a musical idea into an arrangement. My work includes product design, performance analysis and quality assurance. I compare responsiveness across builds and check that software changes preserve the musical output of existing projects.
+
 ## Interactive engineering workbench
 
 **[Launch the Engineering Workbench](https://novalenti-workbench.onrender.com)** — browser-based implementations of seven public projects. No installation or account is needed. Files and text are processed locally in the browser.
