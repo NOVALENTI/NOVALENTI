@@ -1,0 +1,3 @@
+const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('zlib');const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff':'font/woff','.png':'image/png'};
+module.exports=(root,port)=>new Promise(k=>{const s=http.createServer((q,r)=>{let p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);return r.end()}const t=T[path.extname(p)]||'application/octet-stream',h={'content-type':t};if(/text|svg/.test(t)){d=zlib.gzipSync(d);h['content-encoding']='gzip'}r.writeHead(200,h);r.end(d)})}).listen(port,()=>k(s))});
+if(require.main===module)module.exports(process.argv[2],+process.argv[3]);

@@ -1,0 +1,6 @@
+node_modules/
+workbench/e2e/dl/
+workbench/e2e/new/
+workbench/e2e/failed
+workbench/e2e/package*.json
+__pycache__/
