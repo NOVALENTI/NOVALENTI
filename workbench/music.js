@@ -21,7 +21,7 @@ export function music(root) {
     <div class="ms-wave"><canvas aria-hidden="true"></canvas><input type="range" min="0" step="1" value="0"></div></div></div>
     <ol class="ms-list">${TRACKS.map((k, i) => `<li><button data-i="${i}" style="--bg:${k.bg};--fg:${k.fg};--c:${k.c[1]}"><b translate="no">${esc(k.name)}</b><span>${k.kind}</span> <span translate="no">${clock(D[k.id].sec)}</span>${mini(k)}</button></li>`).join('')}</ol>`;
   const q = s => $(s, root), box = q('.ms'), cv = q('.ms-cv'), wc = q('.ms-wave canvas'), wg = wc.getContext('2d'), range = q('.ms-wave input'), ink = $$('.ms-eq i', root), playB = q('.ms-play');
-  let cur = 0, letters = [], tri = [], rest, data = {}, paint = null, lib = null, seen = false, raf = 0, last = 0, clk = 0, T = 0, calm = 0, res = 1, slow = 0, count = 0, W = 0, Hh = 0;
+  let cur = 0, letters = [], tri = [], rest, data = {}, paint = null, lib = null, seen = false, raf = 0, last = 0, clk = 0, T = 0, calm = 0, stopAt = 0, res = 1, slow = 0, count = 0, W = 0, Hh = 0;
   const S = new Float32Array(16), A = new Float32Array(8).fill(99), N = new Float32Array(8), st = { px: .5, py: .5, T: 0, L: 0, M: 0, H: 0, K: 0, S, A, N }, aim = { x: .5, y: .5 };
 
   async function load(id) {
@@ -51,7 +51,7 @@ export function music(root) {
   const avg = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += S[i]; return s / (b - a); };
   function frame(now) {
     raf = 0; const dt = clamp((now - last) / 1000, .001, .1), go = !au.paused && !au.seeking && au.readyState > 2; last = now; const k = TRACKS[cur], d = data[k.id], real = au.src ? au.currentTime : 0;
-    if (go) { clk += dt; const off = real - clk; clk += Math.abs(off) > .18 ? off : off * .06; calm = 0; } else { clk = real; calm += dt; } // the player reports its time in steps, so it is smoothed here
+    if (go) { clk += dt; const off = real - clk; clk += Math.abs(off) > .18 ? off : off * .06; calm = 0; stopAt = now; } else { clk = real; calm = (now - stopAt) / 1000; } // the player reports its time in steps, so it is smoothed here
     const f = clk * 30, i = Math.floor(f), fr = f - i, ready = d?.n && i + 1 < d.n;
     for (let b = 0; b < 16; b++) { const to = go && ready ? (d.v[i * 16 + b] * (1 - fr) + d.v[i * 16 + 16 + b] * fr) / 255 : au.paused && au.src ? rest[b] * .35 : rest[b] * .8; S[b] += (to - S[b]) * (1 - Math.exp(-dt * (to > S[b] ? 34 : 9))); }
     if (go && ready) { let j = d.on.findIndex(o => o > f); if (j < 0) j = d.on.length; for (let z = 0; z < 8; z++) { const x = j - 1 - z; A[z] = x >= 0 ? (f - d.on[x]) / 30 : 99; N[z] = x; } } else for (let z = 0; z < 8; z++) A[z] += dt;
@@ -62,7 +62,7 @@ export function music(root) {
     if (go) { slow += dt; if (++count === 50) { if (slow / 50 > .025 && res > .4) { res *= .8; size(); } slow = count = 0; } } // draws fewer pixels when a device can't keep up
     if (seen && !document.hidden && (go || calm < 1.6)) raf = requestAnimationFrame(frame); else letters.forEach(l => l.style.transform = '');
   }
-  function kick() { calm = 0; if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function kick() { stopAt = performance.now(); calm = 0; if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
 
   async function start(at) {
     const k = TRACKS[cur], src = `music/${k.id}.mp3`; if (!au.src.endsWith(src)) { au.src = src; if ('mediaSession' in navigator && window.MediaMetadata) { navigator.mediaSession.metadata = new MediaMetadata({ title: k.name, artist: 'NOVALENTI' }); try { navigator.mediaSession.setActionHandler('nexttrack', () => go(cur + 1)); navigator.mediaSession.setActionHandler('previoustrack', () => go(cur - 1)); } catch { /* older browsers */ } } }
