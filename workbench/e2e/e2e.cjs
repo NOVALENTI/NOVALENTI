@@ -1,5 +1,5 @@
 const pw=require('playwright');const E=process.env.ENGINE||'chromium';const srv=require('./serve.cjs');const fs=require('fs');
-(async()=>{const s=await srv((require('path').join(__dirname,'..')),8102);const b=await pw[E].launch();let fail=0;const ok=(c,m)=>{console.log((c?'  pass ':'  FAIL ')+m);if(!c)fail++};
+(async()=>{const s=await srv(require('path').join(__dirname,'..')),8102);const b=await pw[E].launch();let fail=0;const ok=(c,m)=>{console.log((c?'  pass ':'  FAIL ')+m);if(!c)fail++};
 for(const phone of [true,false]){console.log(phone?'== phone 390 touch':'== desktop 1440');
 const cx=await b.newContext({viewport:phone?{width:390,height:844}:{width:1440,height:900},hasTouch:phone,...(E==='firefox'?{}:{isMobile:phone}),acceptDownloads:true});const p=await cx.newPage();const err=[],net=[];p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()=='error'&&err.push(m.text()));p.on('request',r=>{if(!r.url().startsWith('http://localhost')&&!/^(blob|data|about)/.test(r.url()))net.push(r.url())});
 const U='http://localhost:8102/';const tap=async q=>phone?p.locator(q).first().tap():p.locator(q).first().click();const T=q=>p.locator(q).first().innerText();const open=async id=>{await p.goto(U+'#'+id);await p.waitForSelector('.app-'+id+' .guide')};
