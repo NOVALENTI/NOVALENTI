@@ -47,7 +47,7 @@ I turn a manual routine into a script, an internal tool or a connected workflow,
 Attack a guarded API ¦ Atacar una API protegida
 See a changed file get caught ¦ Ver cómo se detecta un archivo alterado
 Software people have to use ¦ Software que la gente tiene que usar
-I design the interface, write the code and test the whole workflow in three browser engines. Customer service taught me to explain things once, clearly. ¦ Diseño la interfaz, escribo el código y pruebo el flujo completo en tres motores de navegador. La atención al cliente me enseñó a explicar las cosas bien a la primera.
+I design the interface, build it and test the whole workflow in three browser engines. Customer service taught me to explain things once, clearly. ¦ Diseño la interfaz, la construyo y pruebo el flujo completo en tres motores de navegador. La atención al cliente me enseñó a explicar las cosas bien a la primera.
 Fix a broken web page ¦ Arreglar una página web
 Write a beat ¦ Crear un ritmo
 Music ¦ Música
@@ -245,7 +245,7 @@ Excel, CSV or tab-separated ¦ Excel, CSV o tabulado
 Recognize ¦ Reconocer
 Column types from name and content ¦ El tipo de cada columna
 Inspect ¦ Revisar
-Six kinds of problem ¦ Varios tipos de problema
+Seven kinds of problem ¦ Varios tipos de problema
 Decide ¦ Decidir
 Safe fixes together, the rest by hand ¦ Lo seguro junto, lo demás a mano
 Prove ¦ Comprobar
@@ -633,7 +633,7 @@ Accuracy ¦ Precisión
 After each fix the whole page is checked again. A change that doesn’t satisfy the rule is reported as such. ¦ Después de cada corrección se revisa toda la página. Si un cambio no cumple la regla, se avisa.
 The example page is repaired from start to finish in an automated browser, and the output is parsed and checked again. ¦ La página de ejemplo se repara de principio a fin en un navegador automatizado, y el resultado se vuelve a revisar.
 It can’t see external stylesheets, test outside links or measure speed. Automated checks catch only part of what a person with a screen reader would find. ¦ No ve hojas de estilo externas, no prueba enlaces externos ni mide velocidad. Las revisiones automáticas detectan solo parte de lo que encontraría una persona con un lector de pantalla.
-Checking a full folder of pages at once and testing keyboard order. ¦ Revisar una carpeta completa de páginas a la vez.
+Checking a full folder of pages at once. ¦ Revisar una carpeta completa de páginas a la vez.
 Python and Playwright tools ¦ Herramientas en Python y Playwright
 Every file gets a drawing made from its contents. Change a single character and the drawing changes completely, so nothing slips by. ¦ Cada archivo recibe un dibujo hecho a partir de su contenido. Si cambias un solo carácter, el dibujo cambia por completo. Nada pasa inadvertido.
 Two of these drawings are the same. ¦ Dos de estos dibujos son iguales.
@@ -818,7 +818,7 @@ On iPhone ¦ En iPhone
 Audio starts inside the tap, as Safari requires. The page asks for a media audio session, so on recent iOS versions the ring switch shouldn’t mute it. The grid shows eight large steps at a time. ¦ El audio empieza con el toque, como exige Safari. La página pide una sesión de audio multimedia, así que en versiones recientes de iOS el interruptor de silencio no debería callarla. La cuadrícula muestra ocho pasos grandes a la vez.
 The WAV is rendered by the same code that plays live, so the file matches. MIDI is written byte by byte with no library. ¦ El WAV se genera con el mismo código que suena en vivo, así que coincide. El MIDI se escribe byte por byte, sin bibliotecas.
 Sixteen steps, one synth part and four drums. The machines are original and don’t reproduce any community firmware. The C firmware project is a separate codebase that has not been run on physical hardware. ¦ Dieciséis pasos, una parte de sintetizador y cuatro percusiones. Las máquinas son originales y no reproducen ningún firmware de la comunidad. El proyecto en C es un código aparte que no se ha probado en equipo físico.
-Step velocity, longer patterns and MIDI input. ¦ Patrones más largos y entrada MIDI.
+Longer patterns and MIDI input. ¦ Patrones más largos y entrada MIDI.
 Embedded sequencer in C ¦ Secuenciador embebido en C
 by NOVALEN†I ¦ de NOVALEN†I
 Finish ¦ Acabado
