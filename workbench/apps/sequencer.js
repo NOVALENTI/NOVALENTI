@@ -11,7 +11,7 @@ export const PRESETS = {
 };
 export const noteOf = (row, st) => { const s = SCALES[st.scale]; return 48 + st.key + s[row % s.length] + 12 * Math.floor(row / s.length); };
 export const stepAt = (st, i) => 15 / st.bpm * (i % 2 ? 1 - st.swing / 100 : 1 + st.swing / 100);
-/* Two-operator FM: one oscillator bends the pitch of another at audio rate. Ratio sets the colour, depth the brightness. */
+/* Two-operator FM: one oscillator bends the pitch of another at audio rate. Ratio sets the color, depth the brightness. */
 export function voice(c, out, midi, t, s, vel = .8) {
   const f = hz(midi), len = .09 + s.decay / 100 * 1.4, car = c.createOscillator(), mod = c.createOscillator(), idx = c.createGain(), amp = c.createGain();
   car.frequency.value = f; mod.frequency.value = f * s.ratio; idx.gain.setValueAtTime(f * s.depth / 14, t); idx.gain.exponentialRampToValueAtTime(Math.max(1, f * s.depth / 220), t + len * .6);

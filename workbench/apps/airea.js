@@ -1,4 +1,4 @@
-// Public AIREA experience, synthesised entirely in the browser. It shares no code, DSP, presets or samples with the commercial plug-in.
+// Public AIREA experience, synthesized entirely in the browser. It shares no code, DSP, presets or samples with the commercial plug-in.
 import { $, $$, esc, range, seeded, store, save, toast, guide, calm } from '../lib/core.js';
 import { wake, sleep, hz, impulse, transport, bounce, encodeMidi } from '../lib/audio.js';
 export const SONGS = [

@@ -1,4 +1,4 @@
-// Web Audio engine shared by FM-1 Polyseq and AIREA. All sound is synthesised here; no samples are used.
+// Web Audio engine shared by FM-1 Polyseq and AIREA. All sound is synthesized here; no samples are used.
 let ctx, session = 0;
 /* One context, created inside a tap. "playback" tells iOS 17+ this is media, so the ring/silent switch doesn't mute it. */
 export async function wake() {
