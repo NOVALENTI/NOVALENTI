@@ -29,7 +29,9 @@ export function parseCSV(text, { maxRows = 15000, maxCols = 100 } = {}) {
     return Object.fromEntries(headers.map((h, j) => [h, r[j]]));
   }) };
 }
-export const toCSV = (headers, rows) => [headers, ...rows.map(r => headers.map(h => r[h] ?? ''))].map(r => r.map(v => /[",\r\n;\t]/.test(v) ? '"' + String(v).replaceAll('"', '""') + '"' : v).join(',')).join('\r\n') + '\r\n';
+/* A cell such as =HYPERLINK(...) would run when the file is opened in a spreadsheet, so it is stored as text. Numbers and phone numbers are left alone. */
+export const inert = v => typeof v === 'string' && /^[=+\-@\t\r]/.test(v) && !/^[+-]?[\d\s().,/-]*%?$/.test(v) ? "'" + v : v;
+export const toCSV = (headers, rows) => [headers, ...rows.map(r => headers.map(h => r[h] ?? ''))].map(r => r.map(inert).map(v => /[",\r\n;\t]/.test(v) ? '"' + String(v).replaceAll('"', '""') + '"' : v).join(',')).join('\r\n') + '\r\n';
 
 export function validDate(x) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(x)) return false;

@@ -55,6 +55,7 @@ Runtime dependencies ¦ Dependencias en ejecución
 Browser engines tested on every change ¦ Motores de navegador probados en cada cambio
 Requests sent with your data ¦ Solicitudes enviadas con tus datos
 Plain JavaScript modules, no build step. Each application loads when you open it and cleans up when you leave. The CSV and Excel readers, MIDI writer, audio scheduler and streaming SHA-256 were written for this site and are covered by tests. ¦ Módulos de JavaScript sin paso de compilación. Cada aplicación se carga al abrirla y libera sus recursos al salir. Los lectores de CSV y Excel, el generador de MIDI, el programador de audio y el SHA-256 por bloques se escribieron para este sitio y tienen pruebas.
+Terms and privacy ¦ Términos y privacidad
 Read the source ¦ Ver el código
 See the test runs ¦ Ver las pruebas
 Banking taught me that one wrong record has a person on the other end of it. Research taught me to keep looking until the numbers agree. ¦ La banca me enseñó que detrás de cada registro equivocado hay una persona. La investigación me enseñó a seguir buscando hasta que los números cuadren.
