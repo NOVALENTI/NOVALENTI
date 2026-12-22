@@ -1,36 +1,41 @@
-# Valentino Herrera
+[![Valentino Herrera — Data analysis, operations and software](workbench/profile-banner.svg)](https://novalenti-workbench.onrender.com/)
 
-**Data analysis · Business operations · Automation · Software development**
+I’m Valentino. I build tools that help people spot mistakes in data, understand where work slows down and make music. My background includes remote research at RCMG, banking at Santander and logistics at UPS.
 
-I build tools for problems I’ve encountered in research and operations, like finding errors in spreadsheets and figuring out why some requests take longer to resolve. My background spans remote research at RCMG, banking at Santander and logistics at UPS. I work in English and Spanish.
+**[Explore all eight projects ↗](https://novalenti-workbench.onrender.com/#work)**  ·  [Play AIREA](https://novalenti-workbench.onrender.com/#airea)  ·  [Email me](mailto:valentinoherreraofficial@gmail.com)
 
-## Portfolio
+## Data & operations
 
-| Area | Project and work sample |
-| --- | --- |
-| Data quality | [Record Audit Kit](https://github.com/NOVALENTI/record-audit-kit) checks CSV files for duplicates, missing values and formatting errors before import. |
-| Applied analytics | [Support Operations Analytics](https://github.com/NOVALENTI/NOVALENTI/tree/main/portfolio/support-operations) uses SQL and Python to show how identical closure rates can hide differences in resolution time across simulated queues. |
-| Automation & QA | [QA Interactive Tool](https://github.com/NOVALENTI/qa-interactive-tool) records browser steps and checks exported sites for broken links. |
-| API development | [Aetheris](https://github.com/NOVALENTI/aetheris-public) extracts text from approved web sources and returns structured results through a Python API. |
-| Customer service | [Bilingual writing samples](https://github.com/NOVALENTI/NOVALENTI/tree/main/portfolio/customer-support) show how I’d investigate, explain and follow up on fictional billing, scheduling and software issues. |
-| File management | [AstroVault](https://github.com/NOVALENTI/astrovault) creates file inventories and checks for changes. |
-| Interactive software | [NOVALENTI WORLD](https://github.com/NOVALENTI/novalenti-world-showcase) explores how people navigate a 3D music environment and manage shared sessions. |
-| Embedded software | [FM-1 Polyseq](https://github.com/NOVALENTI/fm1-polyseq) explores MIDI sequencing and timing in C. |
+**What does a 75% closure rate hide?** In this 12-ticket example, each team closed three of four requests. Account resolved all three within a day. Technical resolved just one in that time. Move the deadline in the [interactive report](https://novalenti-workbench.onrender.com/#analytics) to see how the comparison changes.
 
-[**Try seven interactive demos**](https://novalenti-workbench.onrender.com) · [Workbench source](https://github.com/NOVALENTI/NOVALENTI/tree/main/workbench/index.html)
+[![Average time to close, in hours. Account 12, Billing 12.7, Technical 30.7.](workbench/queue-analysis.svg)](https://novalenti-workbench.onrender.com/#analytics)
 
-The demos run in your browser without an account or installation. These AI-assisted examples process files and text locally and are separate from the private applications.
+[SQL and Python analysis](portfolio/support-operations) · [Customer correspondence in English and Spanish](portfolio/customer-support)
 
-## AIREA by NOVALEN†I
+## Software & automation
 
-**Virtual instrument · In development · Proprietary**
+| Open a tool | What you can do | Code |
+| --- | --- | --- |
+| [Record Audit Kit](https://novalenti-workbench.onrender.com/#audit) | Fix a broken row, rerun the checks and export clean records. | [Data validation](https://github.com/NOVALENTI/record-audit-kit) |
+| [Aetheris](https://novalenti-workbench.onrender.com/#aetheris) | Pick a keyword and trace it back to the original passages. | [Python API](https://github.com/NOVALENTI/aetheris-public) |
+| [Website check](https://novalenti-workbench.onrender.com/#qa) | Find broken page links, duplicate IDs and missing image descriptions. | [QA tools](https://github.com/NOVALENTI/qa-interactive-tool) |
+| [AstroVault](https://novalenti-workbench.onrender.com/#vault) | Find identical files with different names and check for changes. | [File integrity](https://github.com/NOVALENTI/astrovault) |
 
-I’m developing AIREA, a commercial music production plugin that helps producers turn a musical idea into an arrangement. My work includes product design, performance analysis and quality assurance. I compare responsiveness across builds and check that software changes preserve the musical output of existing projects.
+## AIREA
 
-## Tools
+Nine years of producing music shaped how I design instruments. I want to hear a chord progression, change the feel and start playing over it without breaking the flow.
 
-- **Data and reporting** · Excel, Google Sheets, SQL, SQLite, Python, Power BI, Tableau
-- **Development and testing** · JavaScript, TypeScript, React, Node.js, REST APIs, GitHub, Playwright
-- **Operations and collaboration** · Salesforce, Google Workspace, Notion, Trello, Zapier, Make, n8n
+**[Play AIREA by NOVALEN†I ↗](https://novalenti-workbench.onrender.com/#airea)** · Choose a progression, mix four layers and save the backing loop as a stereo WAV. I built this browser instrument separately with Web Audio. The commercial plug-in and its sound library remain private.
 
-**Open to remote opportunities** · [valentinoherreraofficial@gmail.com](mailto:valentinoherreraofficial@gmail.com)
+### More creative software
+
+- [FM-1 Polyseq](https://novalenti-workbench.onrender.com/#sequencer) — Build a beat and change the melody while it plays. [Embedded sequencer in C](https://github.com/NOVALENTI/fm1-polyseq)
+- [NOVALENTI WORLD](https://novalenti-workbench.onrender.com/#world) — Host a room and see how each guest’s vote changes the crowd map. [Project notes](https://github.com/NOVALENTI/novalenti-world-showcase)
+
+## Toolkit
+
+**Analytics** · SQL, Python, Excel, Google Sheets, Power BI, Tableau  
+**Development** · JavaScript, TypeScript, React, Node.js, REST APIs, Playwright  
+**Operations** · Salesforce, Notion, Zapier, Make, n8n
+
+[Workbench source](workbench) · Open to remote work · English and Spanish · [valentinoherreraofficial@gmail.com](mailto:valentinoherreraofficial@gmail.com)
