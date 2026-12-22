@@ -1,41 +1,64 @@
-[![Valentino Herrera — Data analysis, operations and software](workbench/profile-banner.svg)](https://novalenti-workbench.onrender.com/)
+<a href="https://novalenti-workbench.onrender.com/"><picture><source media="(prefers-color-scheme: dark)" srcset="workbench/img/banner-dark.svg"><img src="workbench/img/banner-light.svg" alt="Valentino Herrera. I find what doesn’t add up, then build the tool that fixes it." width="100%"></picture></a>
 
-I’m Valentino. I build tools that help people spot mistakes in data, understand where work slows down and make music. My background includes remote research at RCMG, banking at Santander and logistics at UPS.
+I work across software, data and automation. My background is in banking operations and remote research, where one wrong record has a person on the other end of it. I build tools that catch those mistakes, explain them, and fix them.
 
-**[Explore all eight projects ↗](https://novalenti-workbench.onrender.com/#work)**  ·  [Play AIREA](https://novalenti-workbench.onrender.com/#airea)  ·  [Email me](mailto:valentinoherreraofficial@gmail.com)
+**[Open the Workbench](https://novalenti-workbench.onrender.com/)** to use all eight applications in your browser. Nothing to install, and nothing you open is uploaded.
 
-## Data & operations
+**Hiring, or have a project?** [Email me](mailto:valentinoherreraofficial@gmail.com?subject=A%20role%20or%20project%20for%20you). I work remotely on Eastern Time, in English and Spanish.
 
-**What does a 75% closure rate hide?** In this 12-ticket example, each team closed three of four requests. Account resolved all three within a day. Technical resolved just one in that time. Move the deadline in the [interactive report](https://novalenti-workbench.onrender.com/#analytics) to see how the comparison changes.
+## Start with one of these
 
-[![Average time to close, in hours. Account 12, Billing 12.7, Technical 30.7.](workbench/queue-analysis.svg)](https://novalenti-workbench.onrender.com/#analytics)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://novalenti-workbench.onrender.com/#audit"><img src="workbench/img/audit.png" alt="Record Audit Kit showing a customer list with problems circled in red"></a><br><b><a href="https://novalenti-workbench.onrender.com/#audit">Record Audit Kit</a></b><br>Clean a messy customer list. Safe fixes happen together, and anything with two possible answers waits for you. <a href="https://github.com/NOVALENTI/record-audit-kit">Python tool</a></td>
+<td width="50%" valign="top"><a href="https://novalenti-workbench.onrender.com/#analytics"><img src="workbench/img/analytics.png" alt="Operations Analytics naming the team and channel behind a slowdown"></a><br><b><a href="https://novalenti-workbench.onrender.com/#analytics">Operations Analytics</a></b><br>Requests got slower. Find the team, the channel and the week it began, then download the report. <a href="portfolio/support-operations">SQL and Python</a></td>
+</tr>
+<tr>
+<td valign="top"><a href="https://novalenti-workbench.onrender.com/#airea"><img src="workbench/img/airea.png" alt="AIREA in its Obsidian finish, playing a chord progression"></a><br><b><a href="https://novalenti-workbench.onrender.com/#airea">AIREA</a></b><br>A virtual instrument by NOVALEN†I. Pick a progression, shape it, play over it and export WAV or MIDI. The commercial plug-in is private and in development.</td>
+<td valign="top"><a href="https://novalenti-workbench.onrender.com/#sequencer"><img src="workbench/img/sequencer.png" alt="FM-1 Polyseq step grid"></a><br><b><a href="https://novalenti-workbench.onrender.com/#sequencer">FM-1 Polyseq</a></b><br>Write a beat on sixteen steps with a two-operator FM voice. The companion firmware is written in C. <a href="https://github.com/NOVALENTI/fm1-polyseq">C99 source</a></td>
+</tr>
+<tr>
+<td valign="top"><a href="https://novalenti-workbench.onrender.com/#qa"><img src="workbench/img/qa.png" alt="Website Check highlighting a problem on a bakery page"></a><br><b><a href="https://novalenti-workbench.onrender.com/#qa">Website Check</a></b><br>See what is broken on a web page and who it affects, then repair the HTML. <a href="https://github.com/NOVALENTI/qa-interactive-tool">Python and Playwright</a></td>
+<td valign="top"><a href="https://novalenti-workbench.onrender.com/#aetheris"><img src="workbench/img/aetheris.png" alt="Aetheris stopping a lookalike address at the third check"></a><br><b><a href="https://novalenti-workbench.onrender.com/#aetheris">Aetheris</a></b><br>Follow a request through a guarded API, and try to get past it. <a href="https://github.com/NOVALENTI/aetheris-public">FastAPI service</a></td>
+</tr>
+<tr>
+<td valign="top"><a href="https://novalenti-workbench.onrender.com/#vault"><img src="workbench/img/vault.png" alt="AstroVault drawing each file from its fingerprint"></a><br><b><a href="https://novalenti-workbench.onrender.com/#vault">AstroVault</a></b><br>Every file becomes a drawing. Change one character and it gets caught. <a href="https://github.com/NOVALENTI/astrovault">Python tool</a></td>
+<td valign="top"><a href="https://novalenti-workbench.onrender.com/#world"><img src="workbench/img/world.png" alt="NOVALENTI WORLD session console with guests voting"></a><br><b><a href="https://novalenti-workbench.onrender.com/#world">NOVALENTI WORLD</a></b><br>Run the door, the floor and the vote for a live session. The 3D venue is a private prototype. <a href="https://github.com/NOVALENTI/novalenti-world-showcase">Project notes</a></td>
+</tr>
+</table>
 
-[SQL and Python analysis](portfolio/support-operations) · [Customer correspondence in English and Spanish](portfolio/customer-support)
+## Where to find each skill
 
-## Software & automation
+<picture><source media="(prefers-color-scheme: dark)" srcset="workbench/img/skills-dark.svg"><img src="workbench/img/skills-light.svg" alt="A map from six skills to the applications that show them" width="100%"></picture>
 
-| Open a tool | What you can do | Code |
-| --- | --- | --- |
-| [Record Audit Kit](https://novalenti-workbench.onrender.com/#audit) | Fix a broken row, rerun the checks and export clean records. | [Data validation](https://github.com/NOVALENTI/record-audit-kit) |
-| [Aetheris](https://novalenti-workbench.onrender.com/#aetheris) | Pick a keyword and trace it back to the original passages. | [Python API](https://github.com/NOVALENTI/aetheris-public) |
-| [Website check](https://novalenti-workbench.onrender.com/#qa) | Find broken page links, duplicate IDs and missing image descriptions. | [QA tools](https://github.com/NOVALENTI/qa-interactive-tool) |
-| [AstroVault](https://novalenti-workbench.onrender.com/#vault) | Find identical files with different names and check for changes. | [File integrity](https://github.com/NOVALENTI/astrovault) |
+| | |
+| --- | --- |
+| **Data** | SQL, Python, Excel, Google Sheets, Power BI, Tableau |
+| **Software** | JavaScript, TypeScript, React, Node.js, FastAPI, Playwright, Web Audio, C |
+| **Automation** | REST APIs, Zapier, Make, n8n, GitHub Actions |
+| **Operations** | Salesforce, Notion, Trello, Google Workspace, Outlook |
 
-## AIREA
+## Experience
 
-Nine years of producing music shaped how I design instruments. I want to hear a chord progression, change the feel and start playing over it without breaking the flow.
+**Data Entry, Research and Development Analyst**, RCMG, remote, 2022 to present<br>
+I investigate discrepancies in database records, verify corrections and build internal tools for routine data processing.
 
-**[Play AIREA by NOVALEN†I ↗](https://novalenti-workbench.onrender.com/#airea)** · Choose a progression, mix four layers and save the backing loop as a stereo WAV. I built this browser instrument separately with Web Audio. The commercial plug-in and its sound library remain private.
+**Customer Service Representative and Software Operations Specialist**, Santander Bank, 2021 to 2022<br>
+I reviewed account and transaction histories, handled confidential financial information and explained resolutions in writing.
 
-### More creative software
+I also keep [writing samples in English and Spanish](portfolio/customer-support) that show how I handle a customer’s problem from first reply to handoff.
 
-- [FM-1 Polyseq](https://novalenti-workbench.onrender.com/#sequencer) — Build a beat and change the melody while it plays. [Embedded sequencer in C](https://github.com/NOVALENTI/fm1-polyseq)
-- [NOVALENTI WORLD](https://novalenti-workbench.onrender.com/#world) — Host a room and see how each guest’s vote changes the crowd map. [Project notes](https://github.com/NOVALENTI/novalenti-world-showcase)
+## How the Workbench is built
 
-## Toolkit
+```mermaid
+flowchart LR
+  A[Landing page] --> B[Router]
+  B -->|loads on demand| C[Eight applications]
+  C --> D[Data library<br>CSV, dates, statistics]
+  C --> E[Audio library<br>scheduler, WAV, MIDI]
+  C --> F[Your files<br>stay in the browser]
+```
 
-**Analytics** · SQL, Python, Excel, Google Sheets, Power BI, Tableau  
-**Development** · JavaScript, TypeScript, React, Node.js, REST APIs, Playwright  
-**Operations** · Salesforce, Notion, Zapier, Make, n8n
+There is no framework and no build step. Each application has its own stylesheet and loads when it is opened. [Read the source and test notes](workbench).
 
-[Workbench source](workbench) · Open to remote work · English and Spanish · [valentinoherreraofficial@gmail.com](mailto:valentinoherreraofficial@gmail.com)
+[valentinoherreraofficial@gmail.com](mailto:valentinoherreraofficial@gmail.com) &nbsp; [Himalayas](https://himalayas.app/@valentinoherrera1)

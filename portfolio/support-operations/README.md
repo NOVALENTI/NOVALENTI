@@ -1,9 +1,8 @@
 # Support Operations Analytics
 
-**[Try the interactive browser application](https://novalenti-workbench.onrender.com/#analytics)** — no installation required. This browser implementation complements the repository's original software.
+A resolution rate can hide a slow team. This SQL and Python report shows how.
 
-
-**Operations intelligence toolkit | SQL · Python · data analysis · business operations**
+**[Open the interactive version](https://novalenti-workbench.onrender.com/#analytics)**, which adds trends, drill-down and a downloadable report.
 
 ## Business question
 
@@ -51,4 +50,4 @@ The script creates an in-memory SQLite database, validates record consistency, a
 - Within 24 hours: resolved tickets closed in 24 hours or less, divided by resolved tickets; this is an illustrative target, not a formal SLA compliance measure.
 - The small synthetic dataset is designed for demonstration and does not represent actual business performance.
 
-This AI-assisted portfolio sample was prepared for Valentino Herrera's professional profile. The original report script includes expected-value checks; the expanded CSV workflow has not yet been independently executed in this session. It is a learning and discussion example, not evidence of work performed for a past employer.
+The numbers were checked by running both scripts and the four tests (`python -m pytest -q`). This is a sample project built with AI assistance. It isn’t work done for an employer.

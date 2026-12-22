@@ -1,7 +1,5 @@
 # Customer support writing samples
 
-**Valentino Herrera · English and Spanish**
-
 These fictional cases illustrate how I would communicate with customers and document a handoff. All amounts, times and outcomes are illustrative.
 
 ## 1. A member sees two charges
