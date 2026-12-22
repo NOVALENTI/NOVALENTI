@@ -19,6 +19,12 @@ export function noiseBuffer(c) {
   if (!noise.has(c)) { const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); let s = 1; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } noise.set(c, b); }
   return noise.get(c);
 }
+const curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 1.7) / Math.tanh(1.7));
+/* Gentle saturation, plus a slow two-tap chorus that spreads a mono voice across the stereo field. */
+export function warm(c) { const w = c.createWaveShaper(); w.curve = curve; w.oversample = '2x'; return w; }
+export function widen(c, from, to, depth = .32) { [[.011, .31, -1], [.017, .23, 1]].forEach(([d, r, p]) => { const l = c.createDelay(.05), o = c.createOscillator(), a = c.createGain(), g = c.createGain(); l.delayTime.value = d; o.frequency.value = r; a.gain.value = .0024; g.gain.value = depth; o.connect(a).connect(l.delayTime); o.start(); from.connect(l).connect(g); if (c.createStereoPanner) { const n = c.createStereoPanner(); n.pan.value = p * .85; g.connect(n).connect(to); } else g.connect(to); }); }
+const rooms = new WeakMap();
+export function room(c, s) { if (!rooms.has(c)) rooms.set(c, {}); return rooms.get(c)[s] ??= impulse(c, s); }
 export function impulse(c, seconds, power = 3.2) {
   const n = Math.floor(c.sampleRate * seconds), b = c.createBuffer(2, n, c.sampleRate); let s = 7;
   for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = (s / 1073741823.5 - 1) * (1 - i / n) ** power; } }

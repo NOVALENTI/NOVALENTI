@@ -1,5 +1,6 @@
 import { $, $$, esc, guide, save, readText, fileDrop, toast, reportPage, plural, clamp } from '../lib/core.js';
 import { parseCSV, toCSV, validDate, readDate } from '../lib/data.js';
+import { readXlsx } from '../lib/xlsx.js';
 
 export const SAMPLE = `customer_id,name,email,signup_date,state,plan
 1001,Ana Whitfield,ana.whitfield@example.com,2026-01-14,RI,Standard
@@ -24,6 +25,7 @@ const STATES = Object.fromEntries('AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,C
 const ABBR = { 'conn.': 'CT', 'mass.': 'MA', 'r.i.': 'RI', 'n.y.': 'NY', 'calif.': 'CA', 'fla.': 'FL' };
 export const KINDS = {
   dup: ['Repeated record', 'The same record appears more than once, so this person would be counted twice.'],
+  near: ['Possible duplicate', 'Two records share an email address but have different IDs. They may be one person.'],
   clash: ['ID used twice', 'Two different people share one ID. Only you can say which number is right.'],
   missing: ['Missing value', 'This cell is empty. Fill it in, or accept the blank if it isn’t known.'],
   email: ['Broken email', 'Mail sent to this address would not arrive.'],
@@ -38,17 +40,17 @@ export function guessTypes(headers, rows) {
   return t;
 }
 /* Every issue carries row, column, kind, an explanation, and a fix only when one reading is safe. */
-export function inspect(headers, rows, types, accepted = new Set()) {
-  const out = [], key = headers.find(h => types[h] === 'key'), seen = new Map(), norm = r => headers.map(h => r[h].trim().toLowerCase()).join('\u0001');
+export function inspect(headers, rows, types, accepted = new Set(), optional = new Set()) {
+  const out = [], mails = new Map(), key = headers.find(h => types[h] === 'key'), seen = new Map(), norm = r => headers.map(h => r[h].trim().toLowerCase()).join('\u0001');
   const common = {}; for (const h of headers) if (types[h] === 'category') { const c = {}; rows.forEach(r => { const v = r[h].trim(); if (v) ((c[v.toLowerCase()] ??= {})[v] = (c[v.toLowerCase()][v] || 0) + 1); }); common[h] = Object.fromEntries(Object.entries(c).map(([k, m]) => [k, Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]])); }
   rows.forEach((r, i) => {
     const add = (h, kind, fix, why, options) => { if (!accepted.has(`${r.__}|${h}|${kind}`)) out.push({ i, uid: r.__, h, kind, fix, why, options }); };
     if (key && r[key].trim()) { const k = r[key].trim(), was = seen.get(k); if (was !== undefined) norm(rows[was]) === norm(r) ? add(key, 'dup', { drop: true }, `Row ${i + 1} repeats row ${was + 1} exactly.`) : add(key, 'clash', null, `${k} already belongs to row ${was + 1}.`); else seen.set(k, i); }
     for (const h of headers) {
       const v = r[h], x = v.trim(), t = types[h];
-      if (!x) { add(h, 'missing', null, `${h} is empty.`); continue; }
+      if (!x) { if (!optional.has(h)) add(h, 'missing', null, `${h} is empty.`); continue; }
       if (t === 'email') {
-        const low = x.toLowerCase(), at = low.replace(/\s+at\s+/, '@').replace(/\s/g, ''), [u, d] = at.split('@'), guess = d ? `${u}@${FIXDOM[d] || d}` : at;
+        const low = x.toLowerCase(); if (key && mails.has(low)) { const o = mails.get(low); if (r[key].trim() !== rows[o][key].trim()) { add(h, 'near', null, `Row ${o + 1} has the same address.`); continue; } } else mails.set(low, i); const at = low.replace(/\s+at\s+/, '@').replace(/\s/g, ''), [u, d] = at.split('@'), guess = d ? `${u}@${FIXDOM[d] || d}` : at;
         if (!EMAIL.test(x)) add(h, 'email', EMAIL.test(guess) ? { set: guess } : null, EMAIL.test(guess) ? 'The @ sign was written as a word.' : 'The address has no valid ending, such as .com.');
         else if (FIXDOM[d]) add(h, 'email', { set: guess }, `“${d}” looks like a typo for “${FIXDOM[d]}”.`);
         else if (v !== low) add(h, 'format', { set: low }, 'Addresses are easier to match in lower case.');
@@ -67,18 +69,19 @@ export function inspect(headers, rows, types, accepted = new Set()) {
 export const score = (headers, rows, issues) => { const total = rows.length * (headers.length + 1), bad = new Set(issues.map(x => x.uid + '|' + (x.kind === 'dup' || x.kind === 'clash' ? '#row' : x.h))).size; return { total, passed: total - bad, pct: total ? 100 * (total - bad) / total : 100 }; };
 
 export default function mount(root) {
-  const ac = new AbortController(); let H, rows, types, orig, accepted, undo, redo, log, sel = null, startScore, exported = false, bulk = false, nm = 'customer-list', sample = true, page = 0, onlyBad = false, issues = [], shown = null; const PER = 60;
+  const ac = new AbortController(); let H, rows, types, orig, accepted, optional = new Set(), view = 'now', undo, redo, log, sel = null, startScore, exported = false, bulk = false, nm = 'customer-list', sample = true, page = 0, onlyBad = false, issues = [], shown = null; const PER = 60;
   const uid = r => r.map((x, i) => ({ ...x, __: i }));
-  function open(text, name, isSample) { const d = parseCSV(text); H = d.headers; if (H.includes('__')) throw Error('Rename the column called “__”.'); rows = uid(d.rows); orig = rows.map(r => ({ ...r })); types = guessTypes(H, rows); accepted = new Set(); undo = []; redo = []; log = []; sel = null; page = 0; onlyBad = false; exported = bulk = false; nm = name.replace(/\.[^.]+$/, ''); sample = isSample; issues = inspect(H, rows, types); startScore = score(H, rows, issues).pct; shown = null; }
+  function open(text, name, isSample) { const d = typeof text === 'string' ? parseCSV(text) : text; H = d.headers; if (H.includes('__')) throw Error('Rename the column called “__”.'); rows = uid(d.rows); orig = rows.map(r => ({ ...r })); types = guessTypes(H, rows); accepted = new Set(); optional = new Set(); view = 'now'; undo = []; redo = []; log = []; sel = null; page = 0; onlyBad = false; exported = bulk = false; nm = name.replace(/\.[^.]+$/, ''); sample = isSample; issues = inspect(H, rows, types); startScore = score(H, rows, issues).pct; shown = null; }
   open(SAMPLE, 'customer-list.csv', true);
   root.innerHTML = `<div class="ra-head"><div><h1>Record Audit Kit</h1><p id="what"></p></div><div class="ra-score"><b id="pct"></b><span id="ptxt"></span><div class="ra-rule" id="rule"></div></div></div>
   <div id="walk"></div>
-  <div class="ra-main"><div class="ra-sheet"><div class="ra-stamp" id="stamp" hidden aria-hidden="true">All clear</div><div class="spread ra-tools"><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="only" aria-pressed="false">Problems only</button></div><div class="row" id="pager"></div></div><div class="scroll" tabindex="0" aria-label="Records"><table id="grid"></table></div></div>
+  <div class="ra-main"><div class="ra-sheet"><div class="ra-stamp" id="stamp" hidden aria-hidden="true">All clear</div><div class="spread ra-tools"><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="only" aria-pressed="false">Problems only</button><select id="vw" aria-label="Compare"><option value="now">Now</option><option value="diff">Show what changed</option><option value="was">Original</option></select></div><div class="row" id="pager"></div></div><div class="scroll" tabindex="0" aria-label="Records"><table id="grid" translate="no"></table></div></div>
   <aside><div id="insp" aria-live="polite"></div><h2>What’s wrong</h2><div id="kinds"></div></aside></div>
   <div class="ra-out"><div><h2>Take it with you</h2><p>Your original file is never changed. Exports are made here in your browser.</p></div><div class="row"><button class="go" id="xcsv">Download corrected list</button><button id="xrep">Download audit report</button></div></div>
-  <details class="ra-more" id="own"><summary>Audit your own spreadsheet</summary><div id="drop" class="ra-drop"><p>Export your sheet as CSV, then drop it here or choose it. Up to 15,000 rows. Nothing is uploaded.</p><div class="row"><span class="filebtn btn">Choose a CSV<input id="file" type="file" accept=".csv,.tsv,.txt,text/csv" aria-label="Choose a CSV"></span><button id="again">Reload the example</button></div><p class="err" id="err" role="alert"></p></div></details>
+  <details class="ra-more" id="own"><summary>Audit your own spreadsheet</summary><div id="drop" class="ra-drop"><p>Drop an Excel workbook (.xlsx) or a CSV here, or choose one. The first sheet is used, up to 15,000 rows. Nothing is uploaded.</p><div class="row"><span class="filebtn btn">Choose a file<input id="file" type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv" aria-label="Choose a file"></span><button id="again">Reload the example</button></div><p class="err" id="err" role="alert"></p></div></details>
+  <section class="ra-cols" aria-label="Column health"><h2>Column by column</h2><div id="cols"></div></section>
   <details class="ra-more"><summary>Column rules</summary><p>Each column was recognized from its name and contents. Change a rule if it guessed wrong.</p><div id="rules" class="ra-rules"></div></details>
-  <details class="ra-more"><summary>Change history</summary><ol id="log"></ol></details>`;
+  <details class="ra-more"><summary>Change history</summary><ol id="log" translate="no"></ol></details>`;
   const q = s => $(s, root), snap = () => ({ rows: rows.map(r => ({ ...r })), accepted: new Set(accepted), log: [...log] });
   function change(label, fn) { undo.push(snap()); if (undo.length > 100) undo.shift(); redo = []; fn(); log = [...log, label]; const k = sel && `${sel.uid}|${sel.h}`; draw(); if (k && !issues.some(x => `${x.uid}|${x.h}` === k)) { sel = issues[0] ? { uid: issues[0].uid, h: issues[0].h } : null; draw(); } }
   let tick = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,18 +95,20 @@ export default function mount(root) {
   const go = x => { sel = { uid: x.uid, h: x.h }; const list = onlyBad ? badRows() : rows; page = Math.max(0, Math.floor(list.findIndex(r => r.__ === x.uid) / PER)); draw(); $(`td.sel`, root)?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
   const badRows = () => { const s = new Set(issues.map(x => x.uid)); return rows.filter(r => s.has(r.__)); };
   function draw() {
-    const before = issues && new Set(issues.map(x => x.uid + '|' + x.h)); issues = inspect(H, rows, types, accepted); const sc = score(H, rows, issues), at = new Map(); issues.forEach(x => { const k = x.uid + '|' + x.h; at.has(k) || at.set(k, x); });
+    const before = issues && new Set(issues.map(x => x.uid + '|' + x.h)); issues = inspect(H, rows, types, accepted, optional); const sc = score(H, rows, issues), at = new Map(); issues.forEach(x => { const k = x.uid + '|' + x.h; at.has(k) || at.set(k, x); });
     q('#what').textContent = `${sample ? 'A fictional customer list' : nm}: ${plural(rows.length, 'record')}, ${issues.length ? plural(issues.length, 'problem') + ' left' : 'no problems left'}.`;
     q('#ptxt').textContent = `out of 100. ${sc.passed.toLocaleString('en-US')} of ${sc.total.toLocaleString('en-US')} checks pass. It started at ${(Math.floor(startScore * 10) / 10).toFixed(1)}.`; q('#rule').style.setProperty('--p', clamp((sc.pct - 50) * 2, 0, 100) + '%'); q('#rule').style.setProperty('--s', clamp((startScore - 50) * 2, 0, 100) + '%');
-    const list = onlyBad ? badRows() : rows, pages = Math.max(1, Math.ceil(list.length / PER)); page = clamp(page, 0, pages - 1);
+    const list = view === 'was' ? orig : onlyBad ? badRows() : rows, pages = Math.max(1, Math.ceil(list.length / PER)); page = clamp(page, 0, pages - 1);
     q('#pager').innerHTML = pages > 1 ? `<button data-p="-1" ${page ? '' : 'disabled'}>Previous</button><span>Page ${page + 1} of ${pages}</span><button data-p="1" ${page < pages - 1 ? '' : 'disabled'}>Next</button>` : '';
     const o = new Map(orig.map(r => [r.__, r]));
-    q('#grid').innerHTML = `<thead><tr><th scope="col">Row</th>${H.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${list.slice(page * PER, page * PER + PER).map(r => `<tr><th scope="row">${rows.indexOf(r) + 1}</th>${H.map(h => { const x = at.get(r.__ + '|' + h), fixed = !x && o.get(r.__)[h] !== r[h], s = sel && sel.uid === r.__ && sel.h === h; return `<td class="${x ? 'bad k-' + x.kind : ''}${fixed ? ' fixed' : ''}${s ? ' sel' : ''}"><button data-c="${r.__}|${esc(h)}" aria-label="Row ${rows.indexOf(r) + 1}, ${esc(h)}: ${esc(r[h] || 'empty')}${x ? '. ' + KINDS[x.kind][0] : ''}">${esc(r[h]) || '<i>empty</i>'}</button></td>`; }).join('')}</tr>`).join('')}</tbody>`;
-    q('#undo').disabled = !undo.length; q('#redo').disabled = !redo.length; q('#only').setAttribute('aria-pressed', onlyBad);
+    q('#grid').innerHTML = `<thead><tr><th scope="col">Row</th>${H.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${list.slice(page * PER, page * PER + PER).map(r => `<tr><th scope="row">${(view === 'was' ? orig : rows).indexOf(r) + 1}</th>${H.map(h => { const x = at.get(r.__ + '|' + h), fixed = !x && o.get(r.__)[h] !== r[h], s = sel && sel.uid === r.__ && sel.h === h, was = o.get(r.__)[h]; if (view === 'was') return `<td><button disabled>${esc(was) || '<i>empty</i>'}</button></td>`; if (view === 'diff') return `<td class="${was !== r[h] ? 'fixed' : ''}"><button data-c="${r.__}|${esc(h)}">${was !== r[h] ? `<del>${esc(was) || 'empty'}</del> ` : ''}${esc(r[h]) || '<i>empty</i>'}</button></td>`; return `<td class="${x ? 'bad k-' + x.kind : ''}${fixed ? ' fixed' : ''}${s ? ' sel' : ''}"><button data-c="${r.__}|${esc(h)}" aria-label="Row ${rows.indexOf(r) + 1}, ${esc(h)}: ${esc(r[h] || 'empty')}${x ? '. ' + KINDS[x.kind][0] : ''}">${esc(r[h]) || '<i>empty</i>'}</button></td>`; }).join('')}</tr>`).join('')}</tbody>`;
+    q('#undo').disabled = !undo.length; q('#redo').disabled = !redo.length; q('#only').setAttribute('aria-pressed', onlyBad); q('#vw').value = view; health();
     q('#kinds').innerHTML = Object.entries(KINDS).map(([k, [t]]) => { const a = issues.filter(x => x.kind === k), safe = a.filter(x => x.fix).length; return a.length ? `<div class="ra-kind"><button class="quiet" data-k="${k}"><b>${a.length}</b> ${t}</button>${safe ? `<button data-fix="${k}">Fix ${safe === a.length ? (safe > 1 ? 'all ' + safe : 'it') : safe}</button>` : '<small>needs you</small>'}</div>` : ''; }).join('') || '<p class="ra-done">Every check passes.</p>';
-    inspector(at); celebrate(before, sc.pct); q('#rules').innerHTML = H.map((h, i) => `<label>${esc(h)}<select data-t="${i}">${[['key', 'Unique ID'], ['email', 'Email'], ['date', 'Date'], ['state', 'US state'], ['category', 'Category'], ['text', 'Text']].map(([v, n]) => `<option value="${v}" ${types[h] === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('');
+    inspector(at); celebrate(before, sc.pct); q('#rules').innerHTML = H.map((h, i) => `<label>${esc(h)}<select data-t="${i}">${[['key', 'Unique ID'], ['email', 'Email'], ['date', 'Date'], ['state', 'US state'], ['category', 'Category'], ['text', 'Text']].map(([v, n]) => `<option value="${v}" ${types[h] === v ? 'selected' : ''}>${n}</option>`).join('')}</select><span class="ra-req"><input type="checkbox" data-req="${i}" ${optional.has(h) ? '' : 'checked'}> Must be filled in</span></label>`).join('');
     q('#log').innerHTML = log.length ? log.slice(-200).map(l => `<li>${esc(l)}</li>`).join('') : '<li>No changes yet.</li>'; walk?.check();
   }
+  /* Each column's share of filled, passing cells, with what's typical in it. */
+  function health() { const bad = {}, W = view === 'was' ? orig : rows; issues.forEach(x => { bad[x.h] = (bad[x.h] || 0) + 1; }); q('#cols').innerHTML = H.map(h => { const v = W.map(r => r[h].trim()).filter(Boolean), c = {}; v.forEach(x => { c[x] = (c[x] || 0) + 1; }); const top = Object.entries(c).sort((a, b) => b[1] - a[1]), n = rows.length || 1, b = bad[h] || 0; return `<div><b translate="no">${esc(h)}</b><span class="ra-bar"><i style="width:${100 * Math.max(0, n - b) / n}%"></i></span><p>${b ? plural(b, 'problem') : 'No problems'}. ${plural(top.length, 'different value')}${top[0] && top[0][1] > 1 ? `, most often <span translate="no">“${esc(top[0][0].slice(0, 24))}”</span>` : ''}.</p></div>`; }).join(''); }
   function inspector(at) {
     const x = sel && at.get(sel.uid + '|' + sel.h), r = sel && rows.find(r => r.__ === sel.uid);
     if (!r) return void (q('#insp').innerHTML = issues.length ? '<p class="ra-tip">Select a circled cell to see what’s wrong with it.</p>' : '<p class="ra-tip"><b>The list is clean.</b> Download it, or undo a change to compare.</p>');
@@ -126,11 +131,12 @@ export default function mount(root) {
   const step = (a, b) => { if (!a.length) return; b.push(snap()); const s = a.pop(); rows = s.rows; accepted = s.accepted; log = s.log; draw(); };
   q('#undo').onclick = () => step(undo, redo); q('#redo').onclick = () => step(redo, undo); q('#only').onclick = () => { onlyBad = !onlyBad; page = 0; draw(); };
   addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); e.shiftKey ? step(redo, undo) : step(undo, redo); } }, { signal: ac.signal });
-  q('#rules').onchange = e => { const h = H[e.target.dataset.t], v = e.target.value; if (v === 'key') H.forEach(x => { if (types[x] === 'key') types[x] = 'text'; }); types[h] = v; draw(); };
+  q('#vw').onchange = e => { view = e.target.value; page = 0; draw(); };
+  q('#rules').onchange = e => { if (e.target.dataset.req) { const h = H[e.target.dataset.req]; e.target.checked ? optional.delete(h) : optional.add(h); return draw(); } const h = H[e.target.dataset.t], v = e.target.value; if (v === 'key') H.forEach(x => { if (types[x] === 'key') types[x] = 'text'; }); types[h] = v; draw(); };
   const clean = () => rows.map(({ __, ...r }) => r), xcsv = () => { exported = true; save(`${nm}-corrected.csv`, toCSV(H, clean()), 'text/csv'); walk.check(); };
   q('#xcsv').onclick = xcsv;
   q('#xrep').onclick = () => { const sc = score(H, rows, issues); save(`${nm}-audit.html`, reportPage('Data quality audit', `<p><strong>${esc(nm)}</strong> moved from ${(Math.floor(startScore * 10) / 10).toFixed(1)} to ${(Math.floor(sc.pct * 10) / 10).toFixed(1)} out of 100. ${orig.length} records in, ${rows.length} out.</p><h2>Still open</h2>${issues.length ? `<table><tr><th>Row</th><th>Column</th><th>Problem</th></tr>${issues.slice(0, 500).map(x => `<tr><td>${x.i + 1}</td><td>${esc(x.h)}</td><td>${KINDS[x.kind][0]}</td></tr>`).join('')}</table>` : '<p>Nothing.</p>'}<h2>Accepted as is</h2><p>${plural(accepted.size, 'cell')}</p><h2>Changes made</h2><ol>${log.map(l => `<li>${esc(l)}</li>`).join('') || '<li>None</li>'}</ol><h2>How the score works</h2><p>Each cell counts as one check, and each row has one more for uniqueness. The score is the share of checks that pass. This report lists the values that were changed, so treat it with the same care as the data.</p>`), 'text/html'); };
-  async function load(f) { try { q('#err').textContent = ''; open(await readText(f), f.name, false); q('#walk').hidden = true; draw(); scrollTo({ top: 0 }); toast(`${plural(rows.length, 'record')} checked`); } catch (e) { q('#err').textContent = e.message; } }
+  async function load(f) { try { q('#err').textContent = ''; if (/\.xlsx$/i.test(f.name)) { if (f.size > 15e6) throw Error('The limit for a workbook is 15 MB.'); const g = await readXlsx(await f.arrayBuffer()), h = (g.shift() || []).map(x => x.trim()); open(parseCSV(toCSV(h.map((_, i) => i), [Object.fromEntries(h.map((x, i) => [i, x])), ...g.map(r => Object.fromEntries(h.map((_, i) => [i, r[i] ?? ''])))]).replace(/^[^\n]*\n/, '')), f.name, false); } else open(await readText(f), f.name, false); q('#walk').hidden = true; draw(); scrollTo({ top: 0 }); toast(`${plural(rows.length, 'record')} checked`); } catch (e) { q('#err').textContent = e.message; } }
   q('#file').onchange = e => { if (e.target.files[0]) load(e.target.files[0]); e.target.value = ''; }; fileDrop(q('#drop'), f => load(f[0]), ac.signal);
   const restart = () => { open(SAMPLE, 'customer-list.csv', true); q('#walk').hidden = false; walk.reset(); draw(); }; q('#again').onclick = restart;
   let walk = guide(q('#walk'), [

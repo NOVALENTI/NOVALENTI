@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - { engine: chromium, os: ubuntu-latest }
-          - { engine: firefox, os: ubuntu-latest }
+          - { engine: firefox, os: macos-latest }
           - { engine: webkit, os: macos-latest }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25

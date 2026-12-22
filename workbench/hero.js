@@ -1,7 +1,8 @@
 // The opening graphic: a field of records, a few out of line. Straightening them is the whole portfolio in one gesture.
 import { calm, seeded, plural } from './lib/core.js';
+import { t } from './lib/i18n.js';
 export function heroField(cv, tally, btn) {
-  const c = cv.getContext('2d'), rnd = seeded(41); let first = true, W = 0, H = 0, cols = 0, rows = 0, cell = 0, bars = [], raf = 0, fixed = 0, total = 0, hover = -1, round = 0;
+  const c = cv.getContext('2d'), rnd = seeded(41); let first = true, W = 0, H = 0, cols = 0, rows = 0, cell = 0, bars = [], raf = 0, fixed = 0, total = 0, hover = -1, light = { x: -.5, y: -.8 };
   const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   function lay() {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || (w === W && h === H)) return;
@@ -22,13 +23,13 @@ export function heroField(cv, tally, btn) {
   }
   function paint() {
     if (!W) return; c.clearRect(0, 0, W, H);
-    const hi = v('--hi'), lo = v('--lo'), metal = v('--metal'), ion = v('--ion'), bw = cell * .3, bh = cell * .92, ox = (W - cols * cell) / 2 + cell / 2, oy = (H - rows * cell * 1.3) / 2 + cell * .65;
-    const g = c.createLinearGradient(-bw / 2, 0, bw / 2, 0); g.addColorStop(0, hi); g.addColorStop(.18, metal); g.addColorStop(.8, metal); g.addColorStop(1, lo);
+    const metal = v('--metal'), ion = v('--ion'), bw = cell * .3, bh = cell * .92, ox = (W - cols * cell) / 2 + cell / 2, oy = (H - rows * cell * 1.3) / 2 + cell * .65;
+    const face = (w0, w1, h0, h1, col) => { c.fillStyle = col; c.fillRect(w0, h0, w1 - w0, h1 - h0); }, dep = bw * .42, L = Math.hypot(light.x, light.y) || 1, lx = light.x / L, ly = light.y / L;
     bars.forEach((b, i) => {
-      c.save(); c.translate(ox + (i % cols) * cell, oy + Math.floor(i / cols) * cell * 1.3); c.rotate(b.a);
-      c.fillStyle = '#0b0d1026'; c.fillRect(-bw / 2 + 2, -bh / 2 + 3, bw, bh);
-      c.fillStyle = b.bad || b.lit > 0 ? ion : g; c.globalAlpha = 1; c.fillRect(-bw / 2, -bh / 2, bw, bh);
-      if (!b.bad && b.lit > 0) { c.globalAlpha = 1 - b.lit; c.fillStyle = g; c.fillRect(-bw / 2, -bh / 2, bw, bh); }
+      const x = ox + (i % cols) * cell, y = oy + Math.floor(i / cols) * cell * 1.3; c.save(); c.translate(x, y);
+      c.globalAlpha = .2; c.save(); c.translate(-lx * dep * 1.9, -ly * dep * 1.9); c.rotate(b.a); face(-bw / 2, bw / 2, -bh / 2, bh / 2, '#0b0d10'); c.restore(); c.globalAlpha = 1; c.rotate(b.a);
+      const blue = b.bad || b.lit > .5, ca = Math.cos(b.a), sa = Math.sin(b.a), side = lx * ca + ly * sa, end = ly * ca - lx * sa; face(-bw / 2, bw / 2, -bh / 2, bh / 2, blue ? ion : metal);
+      const e = bw * .2, tint = v => v > 0 ? `rgba(255,255,255,${.75 * v})` : `rgba(11,13,16,${-.42 * v})`; face(-bw / 2, -bw / 2 + e, -bh / 2, bh / 2, tint(-side)); face(bw / 2 - e, bw / 2, -bh / 2, bh / 2, tint(side)); face(-bw / 2, bw / 2, -bh / 2, -bh / 2 + e, tint(-end)); face(-bw / 2, bw / 2, bh / 2 - e, bh / 2, tint(end));
       if (i === hover) { c.globalAlpha = 1; c.strokeStyle = v('--ink'); c.lineWidth = 1.5; c.strokeRect(-bw / 2 - 4, -bh / 2 - 4, bw + 8, bh + 8); }
       c.restore();
     });
@@ -49,9 +50,10 @@ export function heroField(cv, tally, btn) {
     bars.forEach((b, i) => { if (!b.bad) return; const d = Math.hypot(ox + (i % cols) * cell - x, oy + Math.floor(i / cols) * cell * 1.3 - y); if (d < bd) { bd = d; best = i; } }); return best;
   }
   cv.onclick = e => fix(near(e, 34));
-  cv.onpointermove = e => { if (e.pointerType !== 'mouse') return; const h = near(e, 24); if (!calm()) { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, ox = (W - cols * cell) / 2 + cell / 2, oy = (H - rows * cell * 1.3) / 2 + cell * .65, k = Math.max(-14, Math.min(14, e.movementX || 0)); if (k) { bars.forEach((b, i) => { const d = Math.hypot(ox + (i % cols) * cell - px, oy + Math.floor(i / cols) * cell * 1.3 - py); if (d < 105) b.vel += k * .011 * (1 - d / 105); }); run(); } } if (h !== hover) { hover = h; cv.style.cursor = h < 0 ? 'crosshair' : 'pointer'; if (!raf) paint(); } };
+  cv.onpointermove = e => { if (e.pointerType !== 'mouse') return; { const r = cv.getBoundingClientRect(); light = { x: (e.clientX - r.left) / r.width - .5, y: (e.clientY - r.top) / r.height - .5 - .35 }; if (!raf) paint(); } const h = near(e, 24); if (!calm()) { const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, ox = (W - cols * cell) / 2 + cell / 2, oy = (H - rows * cell * 1.3) / 2 + cell * .65, k = Math.max(-14, Math.min(14, e.movementX || 0)); if (k) { bars.forEach((b, i) => { const d = Math.hypot(ox + (i % cols) * cell - px, oy + Math.floor(i / cols) * cell * 1.3 - py); if (d < 105) b.vel += k * .011 * (1 - d / 105); }); run(); } } if (h !== hover) { hover = h; cv.style.cursor = h < 0 ? 'crosshair' : 'pointer'; if (!raf) paint(); } };
   cv.onpointerleave = () => { hover = -1; if (!raf) paint(); };
   btn.onclick = () => { const i = bars.findIndex(b => b.bad); if (i < 0) location.hash = 'audit'; else fix(i); };
   new ResizeObserver(lay).observe(cv); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint); lay();
+  addEventListener('lang', () => { say(); });
   return { paint, wake: () => { lay(); paint(); } };
 }

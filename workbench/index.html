@@ -26,6 +26,7 @@
 <header class="bar">
   <a class="name" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h6v22H3zM13 5h6v22h-6z"/><path d="M23 5h6v22h-6z" transform="rotate(14 26 16)" class="off"/></svg>Valentino Herrera</a>
   <nav aria-label="Main"><a href="#work">Applications</a><a href="#about">Background</a><a href="#resume">Résumé</a><a href="#contact">Contact</a></nav>
+  <button class="quiet" data-lang translate="no" lang="es">Español</button>
   <button id="find" class="quiet" aria-haspopup="dialog">Search <kbd>⌘K</kbd></button>
   <button id="theme" class="quiet icon" aria-label="Switch between light and dark"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
 </header>
@@ -34,7 +35,7 @@
 <section class="hero" id="home">
   <div class="say">
     <h1>I find what doesn’t add up, then build the tool that fixes it.</h1>
-    <p>I’m Valentino Herrera. I work across software, data and automation, with a background in banking operations and remote research. Below are eight applications I built. Open one and use it.</p>
+    <p>I’m Valentino Herrera. I work across technology, data, automation and operations. Research, banking and logistics taught me where things go wrong. The eight applications below show how I put them right. Open one and use it.</p>
     <p class="go"><a class="btn main" href="#work">See the applications</a><a class="btn" href="#resume">Open my résumé</a></p>
   </div>
   <div class="field">
@@ -52,9 +53,18 @@
 <section class="skills">
   <h2>What I can take off your hands</h2>
   <div class="cols">
-    <article><h3>Numbers nobody trusts</h3><p>I check records for duplicates, gaps and bad formats, correct them, and report what changed. I do this at work today, and I built two tools for it.</p><p class="kit">Excel, Google Sheets, SQL, Python, Power BI, Tableau</p><p><a href="#audit">Clean a messy customer list</a><br><a href="#analytics">Find out why requests slowed down</a></p></article>
-    <article><h3>Work that repeats itself</h3><p>I turn a manual routine into a script, an API or a connected workflow, with checks that stop bad data before it spreads.</p><p class="kit">Python, REST APIs, Zapier, Make, n8n, GitHub Actions</p><p><a href="#aetheris">Send a request through a guarded API</a><br><a href="#vault">See a changed file get caught</a></p></article>
-    <article><h3>Software people have to use</h3><p>I design the interface, write the code and test it at phone size first. Customer service taught me to explain things once, clearly.</p><p class="kit">JavaScript, TypeScript, React, Node.js, FastAPI, Playwright, Web Audio, C</p><p><a href="#qa">Fix a broken web page</a><br><a href="#sequencer">Write a beat</a></p></article>
+    <article><h3>Numbers nobody trusts</h3><p>I check records for duplicates, gaps and bad formats, correct them, and report what changed. It’s part of my job today, and I built tools that do it.</p><p class="kit">Excel, Google Sheets, SQL, Python, Power BI, Tableau</p><p><a href="#audit">Clean a messy customer list</a><br><a href="#analytics">Find out why requests slowed down</a></p></article>
+    <article><h3>Work that repeats itself</h3><p>I turn a manual routine into a script, an internal tool or a connected workflow, with checks that stop bad data before it spreads.</p><p class="kit">Python, REST APIs, Zapier, Make, n8n, GitHub Actions</p><p><a href="#aetheris">Attack a guarded API</a><br><a href="#vault">See a changed file get caught</a></p></article>
+    <article><h3>Software people have to use</h3><p>I design the interface, write the code and test the whole workflow in three browser engines. Customer service taught me to explain things once, clearly.</p><p class="kit">JavaScript, TypeScript, React, Node.js, FastAPI, Playwright, Web Audio, C</p><p><a href="#qa">Fix a broken web page</a><br><a href="#sequencer">Write a beat</a></p></article>
+  </div>
+</section>
+
+<section class="proof">
+  <div class="proofin">
+    <h2>For the engineer in the room</h2>
+    <dl><div><dt>Runtime dependencies</dt><dd>0</dd></div><div><dt>Browser engines tested on every change</dt><dd>3</dd></div><div><dt>Requests sent with your data</dt><dd>0</dd></div></dl>
+    <p>Plain JavaScript modules, no build step. Each application loads when you open it and cleans up when you leave. The CSV and Excel readers, MIDI writer, audio scheduler and streaming SHA-256 were written for this site and are covered by tests.</p>
+    <p class="go"><a class="btn" href="https://github.com/NOVALENTI/NOVALENTI/tree/main/workbench">Read the source</a><a class="btn" href="https://github.com/NOVALENTI/NOVALENTI/actions/workflows/browsers.yml">See the test runs</a></p>
   </div>
 </section>
 
@@ -62,13 +72,14 @@
   <h2>Background</h2>
   <div class="story">
     <p class="lead">Banking taught me that one wrong record has a person on the other end of it. Research taught me to keep looking until the numbers agree.</p>
-    <p>I’ve also been producing music for almost a decade, which is why two of these applications make noise. Before remote work I spent time in logistics at UPS.</p>
+    <p>I’ve also produced music for almost a decade, which is why some of these applications make noise.</p>
     <p>I work remotely from Cranston, Rhode Island, on Eastern Time, in English and Spanish. I manage my own deadlines and follow up in writing.</p>
-    <p class="go"><a class="btn main" href="#resume">Open the interactive résumé</a><a class="btn" href="valentino-herrera-resume.pdf" download>Download PDF</a></p>
+    <p class="go"><a class="btn main" href="#resume">Open the interactive résumé</a><a class="btn" href="resume/valentino-herrera-resume.pdf" download>Download PDF</a></p>
   </div>
   <ol class="jobs">
-    <li><b>2022 to present</b><div><h3>Data Entry, Research and Development Analyst</h3><p>RCMG, remote. I investigate discrepancies in database records, correct errors and verify the changes before reports go out. I also build internal tools that automate routine data processing.</p></div></li>
+    <li><b>2022 to present</b><div><h3>Data Entry, Research and Development Analyst</h3><p>RCMG, remote. I investigate discrepancies in spreadsheets and databases, verify corrections and prepare reports. I also build internal web tools and API-based automation for routine data work.</p></div></li>
     <li><b>2021 to 2022</b><div><h3>Customer Service Representative and Software Operations Specialist</h3><p>Santander Bank, East Providence. I reviewed account and transaction histories in banking and CRM systems, handled confidential financial information and explained resolutions in writing.</p></div></li>
+    <li><b>2020 to 2021</b><div><h3>Logistics Operations Associate and Package Handler</h3><p>United Parcel Service (UPS), Warwick. I supported high-volume distribution, tracked shipments with handheld scanners and worked with the team to meet daily deadlines.</p></div></li>
     <li><b>2019 to 2020</b><div><h3>Service Team Member</h3><p>Newport Creamery, Cranston. I served customers, processed payments and trained new team members.</p></div></li>
     <li><b>Education</b><div><p>Entrepreneurship studies, Community College of Rhode Island, 2020. Google Data Analytics Foundations through Coursera, in progress.</p></div></li>
   </ol>
@@ -76,7 +87,7 @@
 
 <section class="contact" id="contact">
   <h2>Tell me what isn’t working</h2>
-  <p>A short description is enough to start. Pick the closest fit and your email opens with a few prompts filled in.</p>
+  <p>A short description is enough to start. Pick the closest fit, and your email opens with a few prompts filled in.</p>
   <div class="paths" id="paths"></div>
   <p class="addr"><span id="addr">valentinoherreraofficial@gmail.com</span><button id="copy">Copy address</button></p>
   <p class="else" id="links"></p>

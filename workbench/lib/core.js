@@ -1,3 +1,4 @@
+import { translateHTML } from './i18n.js';
 // Shared utilities. Everything runs in the browser; nothing here sends data anywhere.
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -59,4 +60,4 @@ export function fileDrop(zone, onFiles, signal) {
   zone.addEventListener('dragleave', () => zone.classList.remove('over'), { signal });
   zone.addEventListener('drop', e => { stop(e); zone.classList.remove('over'); if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]); }, { signal });
 }
-export const reportPage = (title, body) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 20px;color:#14171b}h1{font-size:32px;line-height:1.15;letter-spacing:-.02em}h2{margin-top:36px;font-size:20px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #ccd1d8;vertical-align:top}code{font-size:13px;overflow-wrap:anywhere}small{color:#59616c}</style><h1>${esc(title)}</h1>${body}</html>`;
+export const reportPage = (title, body) => translateHTML(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 20px;color:#14171b}h1{font-size:32px;line-height:1.15;letter-spacing:-.02em}h2{margin-top:36px;font-size:20px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #ccd1d8;vertical-align:top}code{font-size:13px;overflow-wrap:anywhere}small{color:#59616c}</style><h1>${esc(title)}</h1>${body}</html>`);

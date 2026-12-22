@@ -14,3 +14,6 @@
 .oa-data{margin-top:40px;border-block:3px solid #111;padding:6px 0}.oa-data summary{font:700 24px/44px Cond,sans-serif;cursor:pointer}.oa-drop{padding:8px 0 18px}.oa-drop.over{background:#fff3c9}.oa-drop p{max-width:70ch;margin-bottom:14px}
 @media(max-width:860px){.oa-top,.oa-two{grid-template-columns:minmax(0,1fr)}.oa-say{min-height:0}}
 #race{margin-top:16px}#lanes{display:block;width:100%;border-block:3px solid #111}
+.oa-ins{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin-top:12px}.oa-ins li{border-top:3px solid #111;padding:12px 0 16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;align-items:flex-start}.oa-ins p{font-size:17px;line-height:1.4}
+.oa-heat{table-layout:fixed;margin-top:12px}.app-analytics .oa-heat th{border:0;padding:0 8px 4px 0;font-size:14px;overflow-wrap:anywhere}.app-analytics .oa-heat td{padding:2px;border:0}.app-analytics .oa-heat button{width:100%;border:0;font:700 20px/1 Cond,sans-serif}.oa-what{display:block;margin-top:14px}.oa-what output{font:700 22px/1 Cond,sans-serif}.oa-big{font:700 clamp(24px,2.3vw,36px)/1.1 Cond,sans-serif;margin-top:8px;text-wrap:balance}
+@media(max-width:1100px){.oa-ins{grid-template-columns:1fr 1fr}}@media(max-width:560px){.oa-ins{grid-template-columns:minmax(0,1fr)}.app-analytics .oa-heat th{font-size:13px}}

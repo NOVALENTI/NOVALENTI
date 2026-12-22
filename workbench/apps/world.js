@@ -1,7 +1,8 @@
 import { $, $$, esc, range, clamp, seeded, store, save, toast, guide, plural } from '../lib/core.js';
 import { toCSV } from '../lib/data.js';
 import { transport, wake, sleep } from '../lib/audio.js';
-import { rig, boot, stepAt } from './sequencer.js';
+import { rig, boot, stepAt, noteOf } from './sequencer.js';
+import { venue } from './venue.js';
 const SOUND = { Club: 'acid', Garden: 'string', Studio: 'tape' };
 export const ROOMS = { Club: '#ff5d8f', Garden: '#39d3c0', Studio: '#ffc34d' };
 /* Session rules, kept apart from the interface so they can be tested. Time is in minutes since opening. */
@@ -26,6 +27,8 @@ export const clockText = m => { const t = 20 * 60 + Math.floor(m); return `${(Ma
 export default function mount(root) {
   const ac = new AbortController(), pref = store.get('world', {}); let S = new Session(clamp(Math.round(+pref.cap || 60), 1, 120), ROOMS[pref.room] ? pref.room : 'Club'), sel = null, timer = null, rnd = seeded(12), filter = 'all', saved = false, moved = false, goal = null;
   root.innerHTML = `<div class="nw-top"><div><h1>NOVALENTI WORLD</h1><p>Session control for a virtual venue. The crowd is simulated, and the rules are real.</p></div><div class="nw-now"><b id="clk"></b><span id="ph"></span></div></div><div id="walk"></div>
+  <section class="nw-venue" aria-label="Walk around the venue"><div class="spread"><h2>Walk around</h2><p id="vhint" aria-live="polite">Tap where you want to go, or use the arrow keys. The music follows you.</p><button id="vgo" class="go">Step inside</button></div><canvas id="venue" tabindex="0" role="application" aria-label="The venue. Arrow keys walk, Enter uses what is beside you."></canvas><div class="row" id="vjump">${Object.keys(ROOMS).map(r => `<button data-goto="${r}">Go to the ${r}</button>`).join('')}</div></section>
+  <h2 class="nw-h">Run the night</h2>
   <div class="nw-main"><section class="nw-floor" aria-label="Floor"><div class="spread"><h2 id="rm"></h2><div class="row"><p id="occ"></p><button id="music" aria-pressed="false">Music on</button></div></div><div class="nw-beams" aria-hidden="true"><i></i><i></i><i></i></div><div id="map"></div></section>
   <section class="nw-desk" aria-label="Controls"><div class="nw-acts" id="acts"></div><div id="who" class="nw-who"></div><h2>Next room</h2><div id="votes"></div></section></div>
   <div class="nw-low"><section><h2>Through the night</h2><div class="nw-curve"><svg id="curve" role="img"></svg></div><dl id="facts"></dl></section><section><div class="spread"><h2>Log</h2><div class="row"><select id="flt" aria-label="Filter log"><option value="all">Everything</option><option value="room">Room</option><option value="door">Door</option><option value="vote">Votes</option></select><button id="csv">Download log</button></div></div><ol id="log" tabindex="0" aria-label="Event log"></ol></section></div>
@@ -35,11 +38,13 @@ export default function mount(root) {
   const tick = () => { S.clock += 2; const h = S.clock, p = h < 70 ? .75 : h < 150 ? .4 : .12; for (let i = 0; i < 3; i++) if (rnd() < p) S.join(); for (const id of [...S.guests.keys()]) { if (rnd() < (h < 120 ? .004 : .02)) { S.leave(id); if (sel === id) sel = null; } else if (S.poll && !S.guests.get(id) && rnd() < .16) { const w = ['Garden', 'Garden', 'Studio', 'Club', 'Garden', 'Studio']; S.vote(id, w[Math.floor(rnd() * 6)]); } } };
   function run(on, until) { clearInterval(timer); timer = null; goal = until || null; if (on) timer = setInterval(() => { tick(); if (goal?.()) run(false); else if (S.clock > 240) { run(false); toast('It’s midnight. Close the doors when you’re ready.'); } draw(); }, 420); draw(); }
   /* Each room has its own machine from the Polyseq hub. The crowd moves at the tempo of whatever is playing. */
-  let kit = null, kc = null, kr = ''; const cue = () => boot(SOUND[S.room]); let song = cue();
-  const tr = transport(i => stepAt(song, i), (c, i, t) => { if (i % 16 === 0 && kr !== S.room || kc !== c) { kit?.retire(); song = cue(); song.mix.forEach(m => { m.vol *= .8; }); kit = rig(c, song); kc = c; kr = S.room; beat(); } kit.play(song, song.pats[Math.floor(i / 16) % 2], i % 16, t); }, () => {});
+  let kit = null, kc = null, kr = '', ear = null; const here = () => ear || S.room, cue = () => boot(SOUND[here()]); let song = cue();
+  const tr = transport(i => stepAt(song, i), (c, i, t) => { if (i % (ear ? 4 : 16) === 0 && kr !== here() || kc !== c) { kit?.retire(); song = cue(); song.mix.forEach(m => { m.vol *= .8; }); kit = rig(c, song); kc = c; kr = here(); beat(); } kit.play(song, song.pats[Math.floor(i / 16) % 2], i % 16, t); }, i => { if (i >= 0) V?.pulse(i, song); });
   const beat = () => { q('.nw-floor').classList.toggle('loud', tr.on); q('.nw-floor').style.setProperty('--b', 60 / song.bpm + 's'); };
   async function music() { const b = q('#music'); if (tr.on) { tr.stop(); kit?.retire(); kit = kc = null; kr = ''; } else try { await tr.start(); } catch (e) { toast(e.message); } b.textContent = tr.on ? 'Music off' : 'Music on'; b.setAttribute('aria-pressed', tr.on); beat(); }
   let been = new Set();
+  const V = venue(q('#venue'), { rooms: ROOMS, enter(r) { ear = r; q('#vhint').textContent = { Club: 'The Club. Walk up to the decks and use them.', Garden: 'The Garden. Brush past the flowers.', Studio: 'The Studio. Step on the floor pads.' }[r]; }, use(kind, n) { wake().then(c => { if (kc !== c || !kit) { song = cue(); kit = rig(c, song); kc = c; kr = here(); } if (kind === 'decks') { kit.dive(true); setTimeout(() => kit?.dive(false), 900); } else kit.note(noteOf(n % 8, song), c.currentTime + .01, n); }).catch(() => {}); } });
+  q('#vgo').onclick = () => { V.start(); q('#venue').focus({ preventScroll: true }); if (!tr.on) music(); q('#vgo').hidden = true; }; q('#vjump').onclick = e => { const r = e.target.dataset.goto; if (r) { V.start(); V.go(r); } };
   function map() {
     const cols = 12, rows = Math.ceil(S.cap / cols), hw = 26, hh = 13, W = (cols + rows) * hw + 20, H = (cols + rows) * hh + 60, ids = [...S.guests.keys()], ox = rows * hw + 10;
     q('#map').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${S.guests.size} guests on the floor">${range(S.cap, i => { const x = i % cols, y = Math.floor(i / cols), X = ox + (x - y) * hw, Y = 44 + (x + y) * hh, id = ids[i], v = id && S.guests.get(id), c = v ? ROOMS[v] : '#f6dfe9'; return `<path d="M${X} ${Y - hh + 1}l${hw - 2} ${hh - 1}-${hw - 2} ${hh - 1}-${hw - 2}-${hh - 1}z" fill="${ROOMS[S.room]}" opacity="${S.phase === 'live' ? .24 : .1}"/>` + (id ? `<g data-g="${id}" class="${sel === id ? 'sel' : ''}${been.has(id) ? '' : ' in'}"><g class="dance" style="animation-delay:-${(id * 37 % 50) / 100}s"><rect x="${X - 13}" y="${Y - 30}" width="26" height="34" fill="transparent"/><path d="M${X} ${Y - 1}v-13" stroke="${c}" stroke-width="11" stroke-linecap="round"/><circle cx="${X}" cy="${Y - 27}" r="6" fill="${c}"/></g></g>` : ''); }).join('')}</svg>`; been = new Set(ids);
@@ -69,5 +74,5 @@ export default function mount(root) {
     { title: 'Most of the votes are in.', text: 'Close the vote and the room moves to the winner. A tie is refused.', action: 'Close the vote', run() { run(false); act(endpoll); }, done: () => moved },
     { title: 'End the night.', text: 'Close the doors and keep the record.', action: 'Close and download the log', run() { run(false); act(() => S.phase === 'live' && S.close()); csv(); }, done: () => saved }
   ], { title: 'Good night.', text: 'Try a capacity of 20 next and see how the line behaves.', action: 'Start a new session', run: fresh });
-  const ro = new ResizeObserver(curve); ro.observe(q('.nw-curve')); draw(); return () => { tr.stop(); sleep(); clearInterval(timer); ac.abort(); ro.disconnect(); };
+  const ro = new ResizeObserver(curve); ro.observe(q('.nw-curve')); draw(); return () => { V.stop(); tr.stop(); sleep(); clearInterval(timer); ac.abort(); ro.disconnect(); };
 }
